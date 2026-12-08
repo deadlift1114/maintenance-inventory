@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>유지보수 자재 입출관리 대장 (시범)</title>
+  <title>Maintenance 자재 입출관리 대장 (엑셀 호환 v2)</title>
   <style>
     :root {
       --navy: #0f2342;
@@ -29,69 +28,77 @@
       min-height: 100vh;
     }
     .sidebar {
-      width: 230px;
+      width: 235px;
       background: var(--navy);
       color: #fff;
       padding: 20px 14px;
       flex-shrink: 0;
     }
     .brand { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .sub-brand { font-size: 12px; color: #94a3b8; margin-bottom: 24px; }
+    .sub-brand { font-size: 12px; color: #94a3b8; margin-bottom: 20px; }
     .nav-item {
       padding: 10px 12px;
       border-radius: 8px;
-      font-size: 14px;
-      color: #cbd5e1;
+      font-size: 13px;
+      color: #e2e8f0;
       margin-bottom: 6px;
       background: var(--navy-2);
     }
-    .main { flex: 1; padding: 24px; max-width: 1400px; }
+    .main { flex: 1; padding: 24px; max-width: 1480px; }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
-      gap: 12px;
+      margin-bottom: 18px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .header h1 { font-size: 20px; }
-    .btn-reset {
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
       background: #fff;
       border: 1px solid var(--border);
       padding: 8px 12px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text);
+      font-weight: 600;
     }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+      margin-bottom: 16px;
     }
-    .kpi-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .kpi-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .kpi-val { font-size: 24px; font-weight: 700; }
     .kpi-val.warn { color: var(--danger); }
     .grid-2 {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 380px 1fr;
       gap: 16px;
-      margin-bottom: 20px;
     }
-    @media (max-width: 960px) {
+    .grid-2-even {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 1000px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .grid-2-even { grid-template-columns: 1fr; }
     }
-    .card h2 { font-size: 15px; margin-bottom: 14px; }
-    .form-group { margin-bottom: 12px; }
+    .card h2 { font-size: 15px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%;
@@ -111,17 +118,18 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      margin-top: 4px;
     }
     .filter-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-    .filter-bar input, .filter-bar select { width: auto; min-width: 160px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .filter-bar input, .filter-bar select { width: auto; min-width: 150px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td {
-      padding: 9px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
@@ -138,93 +146,131 @@
     .badge-in { background: #eff6ff; color: var(--primary); }
     .badge-out { background: #fff7ed; color: #c2410c; }
     .table-wrap { overflow-x: auto; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
   </style>
 </head>
 <body>
   <aside class="sidebar">
     <div class="brand">유지보수 자재관리</div>
-    <div class="sub-brand">Maintenance Inventory (시범)</div>
-    <div class="nav-item">입·출고 현황 및 등록</div>
+    <div class="sub-brand">캠프운영파트 · 엑셀 호환 v2</div>
+    <div class="nav-item">파트별 재고 · 입출고 대장</div>
   </aside>
 
   <main class="main">
     <div class="header">
       <h1>Maintenance 자재 입출관리 대장</h1>
-      <button class="btn-reset" onclick="resetDemoData()">샘플 데이터 초기화</button>
+      <div class="toolbar">
+        <button class="btn" onclick="downloadStockTemplateCSV()">품목 CSV 양식 받기</button>
+        <button class="btn" onclick="document.getElementById('csvInput').click()">품목 CSV 불러오기</button>
+        <input type="file" id="csvInput" accept=".csv" style="display:none" onchange="importStockCSV(event)" />
+        <button class="btn btn-primary" onclick="exportLogsCSV()">입·출고 이력 CSV 내보내기</button>
+        <button class="btn" onclick="resetDemoData()">초기화</button>
+      </div>
     </div>
 
     <section class="kpi-grid">
       <div class="card">
-        <div class="kpi-title">총 등록 품목</div>
+        <div class="kpi-title">조회 품목 수</div>
         <div class="kpi-val" id="kpiItems">0</div>
       </div>
       <div class="card">
-        <div class="kpi-title">총 현재고 수량</div>
+        <div class="kpi-title">현재고 합계</div>
         <div class="kpi-val" id="kpiTotalQty">0</div>
       </div>
       <div class="card">
-        <div class="kpi-title">안전재고 미달 품목</div>
+        <div class="kpi-title">기준재고 미달 품목</div>
         <div class="kpi-val warn" id="kpiLowStock">0</div>
       </div>
       <div class="card">
-        <div class="kpi-title">누적 입·출고 건수</div>
+        <div class="kpi-title">누적 입·출고 이력</div>
         <div class="kpi-val" id="kpiLogs">0</div>
       </div>
     </section>
 
     <section class="grid-2">
       <div class="card">
-        <h2>입·출고 등록</h2>
+        <h2>입·출고 등록 (기존 시트 항목 호환)</h2>
         <form id="txForm">
-          <div class="form-group">
-            <label>구분</label>
-            <select id="txType" required>
-              <option value="OUT">출고 (-)</option>
-              <option value="IN">입고 (+)</option>
-            </select>
+          <div class="grid-2-even">
+            <div class="form-group">
+              <label>일자 (Date)</label>
+              <input type="date" id="txDate" required />
+            </div>
+            <div class="form-group">
+              <label>구분</label>
+              <select id="txType" required>
+                <option value="OUT">출고 (Out -)</option>
+                <option value="IN">입고 (In +)</option>
+              </select>
+            </div>
           </div>
+
           <div class="form-group">
-            <label>자재 선택</label>
+            <label>자재 선택 (Material CODE | Item | Size)</label>
             <select id="txItem" required></select>
           </div>
+
           <div class="form-group">
             <label>수량</label>
             <input type="number" id="txQty" min="1" value="1" required />
           </div>
-          <div class="form-group">
-            <label>사용처 / 입고처 (예: BNCP, HENC, 보일러실)</label>
-            <input type="text" id="txLocation" placeholder="예: HENC Camp 숙소동" required />
+
+          <div class="grid-2-even">
+            <div class="form-group">
+              <label>ZONE</label>
+              <input type="text" id="txZone" placeholder="예: HENC, Junior, BNCP" />
+            </div>
+            <div class="form-group">
+              <label>BUILDUNG NAME</label>
+              <input type="text" id="txBldgName" placeholder="예: HM, Canteen, Burj Hanwha" />
+            </div>
           </div>
-          <div class="form-group">
-            <label>담당자 / 요청자</label>
-            <input type="text" id="txPerson" placeholder="예: 김수환 / 현장반" required />
+
+          <div class="grid-2-even">
+            <div class="form-group">
+              <label>BUILDUNG NO</label>
+              <input type="text" id="txBldgNo" placeholder="예: 30, 1" />
+            </div>
+            <div class="form-group">
+              <label>ROOM NO</label>
+              <input type="text" id="txRoomNo" placeholder="예: 19, Toilet" />
+            </div>
           </div>
+
+          <div class="form-group">
+            <label>Remarks (비고 / 담당자)</label>
+            <input type="text" id="txRemark" placeholder="예: 교체 / 12월03일 입고" />
+          </div>
+
           <button type="submit" class="btn-submit">처리 및 재고 반영</button>
         </form>
+        <p class="hint">
+          * 엑셀에서 <b>part, code, item, size, stock, basic_stock</b> 열로 CSV(UTF-8)를 저장한 뒤 <b>품목 CSV 불러오기</b>를 누르면 파트별 자재 목록이 한 번에 반영됩니다.
+        </p>
       </div>
 
       <div class="card">
-        <h2>자재 현재고 현황</h2>
+        <h2>파트별 자재 현재고 현황</h2>
         <div class="filter-bar">
-          <select id="filterCat" onchange="render()">
-            <option value="ALL">전체 공종</option>
-            <option value="전기">전기</option>
-            <option value="기계/HVAC">기계/HVAC</option>
-            <option value="배관">배관</option>
-            <option value="수처리">수처리</option>
-            <option value="영선">영선</option>
+          <select id="filterPart" onchange="render()">
+            <option value="ALL">전체 파트</option>
+            <option value="Air Con & Boiler">Air Con & Boiler</option>
+            <option value="Building">Building</option>
+            <option value="Burj Hanwha">Burj Hanwha</option>
+            <option value="Electric">Electric</option>
+            <option value="Plumber">Plumber</option>
+            <option value="WTP">WTP (정수장)</option>
           </select>
-          <input type="text" id="searchText" placeholder="품명 또는 코드 검색" oninput="render()" />
+          <input type="text" id="searchText" placeholder="품명(Item) 또는 코드(CODE) 검색" oninput="render()" />
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>코드</th>
-                <th>공종</th>
-                <th>품명 / 규격</th>
-                <th>위치</th>
-                <th>안전재고</th>
+                <th>파트</th>
+                <th>Material CODE</th>
+                <th>Item / Size</th>
+                <th>기준재고(3M)</th>
                 <th>현재고</th>
                 <th>상태</th>
               </tr>
@@ -236,17 +282,21 @@
     </section>
 
     <section class="card">
-      <h2>최근 입·출고 이력</h2>
+      <h2>입·출고 이력 (엑셀 상세 시트 구조 호환)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>일시</th>
+              <th>Date</th>
               <th>구분</th>
-              <th>품명</th>
+              <th>CODE</th>
+              <th>Item</th>
               <th>수량</th>
-              <th>사용처 / 입고처</th>
-              <th>담당자</th>
+              <th>ZONE</th>
+              <th>BUILDUNG NAME</th>
+              <th>BLDG NO</th>
+              <th>ROOM NO</th>
+              <th>Remarks</th>
             </tr>
           </thead>
           <tbody id="logBody"></tbody>
@@ -256,17 +306,17 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "maint_inv_demo_v1";
+    const STORAGE_KEY = "maint_inv_v2_state";
+    document.getElementById("txDate").value = new Date().toISOString().slice(0, 10);
 
     const initialData = {
       items: [
-        { code: "ELC-001", cat: "전기", name: "MCB 차단기 2P 20A", spec: "DIN 레일형", loc: "창고 A-1", safety: 10, qty: 24, unit: "EA" },
-        { code: "ELC-002", cat: "전기", name: "접속단자대 / 케이블 타이", spec: "내열형", loc: "창고 A-1", safety: 15, qty: 8, unit: "SET" },
-        { code: "HVC-001", cat: "기계/HVAC", name: "에어컨 필터 롤/패널", spec: "상업용 공조기", loc: "창고 B-2", safety: 12, qty: 18, unit: "EA" },
-        { code: "HVC-002", cat: "기계/HVAC", name: "V-벨트 송풍기용", spec: "공조기 구동부", loc: "창고 B-2", safety: 6, qty: 4, unit: "EA" },
-        { code: "PIP-001", cat: "배관", name: "황동 볼밸브 1인치", spec: "나사산형", loc: "창고 C-1", safety: 8, qty: 15, unit: "EA" },
-        { code: "WTP-001", cat: "수처리", name: "카트리지 필터 5마이크론", spec: "20인치 표준", loc: "정수장 자재실", safety: 20, qty: 12, unit: "EA" },
-        { code: "BUI-001", cat: "영선", name: "방수 실리콘 / 도어 힌지 세트", spec: "현장 보수용", loc: "영선 작업장", safety: 10, qty: 14, unit: "SET" }
+        { part: "Air Con & Boiler", code: "4050141047", item: "SAMSUNG A/C Compressor", size: "UR3T510BTAHL / 4 TON", stock: 57, basicStock: 20 },
+        { part: "Building", code: "2070330004", item: "Door closer", size: "KS-NO.4 STANDARD 60 85KG(K-640)", stock: 88, basicStock: 20 },
+        { part: "Burj Hanwha", code: "8022010378", item: "Floor cleaner", size: "Camel", stock: 18, basicStock: 10 },
+        { part: "Electric", code: "5060040010", item: "Fluorescent Lamp", size: "36W", stock: 120, basicStock: 120 },
+        { part: "Plumber", code: "4080660005", item: "PPR Cap", size: "D25", stock: 191, basicStock: 50 },
+        { part: "WTP", code: "604009001", item: "Cartridge filter", size: "40\"", stock: 298, basicStock: 100 }
       ],
       logs: []
     };
@@ -285,7 +335,7 @@
     }
 
     function resetDemoData() {
-      if (!confirm("샘플 데이터로 초기화하시겠습니까?")) return;
+      if (!confirm("초기 샘플 데이터로 되돌리시겠습니까?")) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
       render();
     }
@@ -294,104 +344,181 @@
 
     document.getElementById("txForm").addEventListener("submit", function (e) {
       e.preventDefault();
+      const dateVal = document.getElementById("txDate").value;
       const type = document.getElementById("txType").value;
       const code = document.getElementById("txItem").value;
       const qty = parseInt(document.getElementById("txQty").value, 10);
-      const loc = document.getElementById("txLocation").value.trim();
-      const person = document.getElementById("txPerson").value.trim();
+      const zone = document.getElementById("txZone").value.trim();
+      const bldgName = document.getElementById("txBldgName").value.trim();
+      const bldgNo = document.getElementById("txBldgNo").value.trim();
+      const roomNo = document.getElementById("txRoomNo").value.trim();
+      const remark = document.getElementById("txRemark").value.trim();
 
-      const item = state.items.find((x) => x.code === code);
-      if (!item || qty <= 0) return;
+      const target = state.items.find((x) => String(x.code) === String(code));
+      if (!target || qty <= 0) return;
 
-      if (type === "OUT" && item.qty < qty) {
-        alert(`현재고(${item.qty}${item.unit})보다 출고 수량(${qty}${item.unit})이 많습니다.`);
+      if (type === "OUT" && target.stock < qty) {
+        alert(`현재고(${target.stock})보다 출고 수량(${qty})이 많습니다.`);
         return;
       }
 
-      item.qty = type === "IN" ? item.qty + qty : item.qty - qty;
-
-      const now = new Date();
-      const stamp = now.toISOString().slice(0, 16).replace("T", " ");
+      target.stock = type === "IN" ? target.stock + qty : target.stock - qty;
 
       state.logs.unshift({
-        time: stamp,
+        date: dateVal,
         type,
-        name: `${item.name} (${item.code})`,
-        qtyText: `${qty} ${item.unit}`,
-        loc,
-        person
+        code: target.code,
+        item: target.item,
+        qty,
+        zone,
+        bldgName,
+        bldgNo,
+        roomNo,
+        remark
       });
 
       saveData(state);
       document.getElementById("txQty").value = 1;
-      document.getElementById("txLocation").value = "";
+      document.getElementById("txRemark").value = "";
       render();
     });
 
+    function downloadStockTemplateCSV() {
+      const headers = ["part", "code", "item", "size", "stock", "basic_stock"];
+      const sampleRows = [
+        ["Electric", "5060040009", "Fluorescent Lamp", "18W", "155", "50"],
+        ["Plumber", "4080640034", "PPR Clamp", "D25", "643", "100"]
+      ];
+      const csvContent = "\uFEFF" + [headers, ...sampleRows].map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "maintenance_stock_template.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importStockCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const text = e.target.result.replace(/^\uFEFF/, "");
+        const lines = text.split(/\r?\n/).filter((l) => l.trim());
+        if (lines.length < 2) return alert("데이터 행이 없습니다.");
+
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
+          if (cols.length < 5) continue;
+          imported.push({
+            part: cols[0] || "Electric",
+            code: cols[1] || `ITEM-${i}`,
+            item: cols[2] || "미지정 품목",
+            size: cols[3] || "-",
+            stock: parseInt(cols[4], 10) || 0,
+            basicStock: parseInt(cols[5], 10) || 0
+          });
+        }
+        if (!imported.length) return alert("불러올 수 있는 유효한 품목 행이 없습니다.");
+        state.items = imported;
+        saveData(state);
+        render();
+        alert(`${imported.length}개 품목을 반영했습니다.`);
+      };
+      reader.readAsText(file, "utf-8");
+      event.target.value = "";
+    }
+
+    function exportLogsCSV() {
+      const headers = ["Date", "Type", "Material CODE", "Item", "Qty", "ZONE", "BUILDUNG NAME", "BUILDUNG NO", "ROOM NO", "Remarks"];
+      const rows = state.logs.map((lg) => [
+        lg.date,
+        lg.type === "IN" ? "IN" : "OUT",
+        lg.code,
+        `"${String(lg.item).replace(/"/g, '""')}"`,
+        lg.qty,
+        `"${String(lg.zone || "").replace(/"/g, '""')}"`,
+        `"${String(lg.bldgName || "").replace(/"/g, '""')}"`,
+        `"${String(lg.bldgNo || "").replace(/"/g, '""')}"`,
+        `"${String(lg.roomNo || "").replace(/"/g, '""')}"`,
+        `"${String(lg.remark || "").replace(/"/g, '""')}"`
+      ]);
+      const csv = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "maintenance_in_out_logs.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     function render() {
       state = loadData();
+      const partFilter = document.getElementById("filterPart").value;
+      const kw = document.getElementById("searchText").value.trim().toLowerCase();
 
-      // 품목 드롭다운 갱신
+      const filtered = state.items.filter((it) => {
+        const okPart = partFilter === "ALL" || it.part === partFilter;
+        const okKw = !kw || String(it.item).toLowerCase().includes(kw) || String(it.code).toLowerCase().includes(kw);
+        return okPart && okKw;
+      });
+
       const sel = document.getElementById("txItem");
-      const prevCode = sel.value;
-      sel.innerHTML = state.items
-        .map((it) => `<option value="${it.code}">${it.code} | ${it.name} (현재고: ${it.qty}${it.unit})</option>`)
+      const prev = sel.value;
+      sel.innerHTML = filtered
+        .map((it) => `<option value="${it.code}">[${it.part}] ${it.code} | ${it.item} (${it.size}) — 재고: ${it.stock}</option>`)
         .join("");
-      if (prevCode && state.items.some((x) => x.code === prevCode)) {
-        sel.value = prevCode;
+      if (prev && filtered.some((x) => String(x.code) === String(prev))) {
+        sel.value = prev;
       }
 
-      // KPI 집계
-      const lowItems = state.items.filter((x) => x.qty < x.safety);
-      const totalQty = state.items.reduce((acc, x) => acc + x.qty, 0);
-      document.getElementById("kpiItems").textContent = `${state.items.length}종`;
-      document.getElementById("kpiTotalQty").textContent = totalQty.toLocaleString();
-      document.getElementById("kpiLowStock").textContent = `${lowItems.length}종`;
-      document.getElementById("kpiLogs").textContent = `${state.logs.length}건`;
+      const lowCount = filtered.filter((x) => x.stock < x.basicStock).length;
+      const sumQty = filtered.reduce((acc, x) => acc + (Number(x.stock) || 0), 0);
 
-      // 현재고 테이블 필터링
-      const cat = document.getElementById("filterCat").value;
-      const kw = document.getElementById("searchText").value.trim().toLowerCase();
-      const filtered = state.items.filter((it) => {
-        const matchCat = cat === "ALL" || it.cat === cat;
-        const matchKw = !kw || it.name.toLowerCase().includes(kw) || it.code.toLowerCase().includes(kw);
-        return matchCat && matchKw;
-      });
+      document.getElementById("kpiItems").textContent = `${filtered.length}종`;
+      document.getElementById("kpiTotalQty").textContent = sumQty.toLocaleString();
+      document.getElementById("kpiLowStock").textContent = `${lowCount}종`;
+      document.getElementById("kpiLogs").textContent = `${state.logs.length}건`;
 
       document.getElementById("stockBody").innerHTML = filtered
         .map((it) => {
-          const isLow = it.qty < it.safety;
+          const isLow = it.stock < it.basicStock;
           return `
             <tr>
+              <td>${it.part}</td>
               <td>${it.code}</td>
-              <td>${it.cat}</td>
-              <td><strong>${it.name}</strong><br><span style="color:#64748b;font-size:11px;">${it.spec}</span></td>
-              <td>${it.loc}</td>
-              <td>${it.safety} ${it.unit}</td>
-              <td><strong>${it.qty} ${it.unit}</strong></td>
-              <td><span class="badge ${isLow ? "badge-low" : "badge-ok"}">${isLow ? "부족" : "정상"}</span></td>
+              <td><strong>${it.item}</strong><br><span style="color:#64748b;font-size:11px;">${it.size}</span></td>
+              <td>${it.basicStock}</td>
+              <td><strong>${it.stock}</strong></td>
+              <td><span class="badge ${isLow ? "badge-low" : "badge-ok"}">${isLow ? "미달" : "정상"}</span></td>
             </tr>
           `;
         })
         .join("");
 
-      // 이력 테이블 렌더링
       document.getElementById("logBody").innerHTML = state.logs.length
         ? state.logs
             .map(
               (lg) => `
             <tr>
-              <td>${lg.time}</td>
-              <td><span class="badge ${lg.type === "IN" ? "badge-in" : "badge-out"}">${lg.type === "IN" ? "입고" : "출고"}</span></td>
-              <td>${lg.name}</td>
-              <td>${lg.qtyText}</td>
-              <td>${lg.loc}</td>
-              <td>${lg.person}</td>
+              <td>${lg.date}</td>
+              <td><span class="badge ${lg.type === "IN" ? "badge-in" : "badge-out"}">${lg.type === "IN" ? "입고(IN)" : "출고(OUT)"}</span></td>
+              <td>${lg.code}</td>
+              <td>${lg.item}</td>
+              <td>${lg.qty}</td>
+              <td>${lg.zone || "-"}</td>
+              <td>${lg.bldgName || "-"}</td>
+              <td>${lg.bldgNo || "-"}</td>
+              <td>${lg.roomNo || "-"}</td>
+              <td>${lg.remark || "-"}</td>
             </tr>
           `
             )
             .join("")
-        : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">아직 등록된 입·출고 이력이 없습니다. 우측/좌측 폼에서 입고 또는 출고를 등록해 보세요.</td></tr>`;
+        : `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px;">아직 입·출고 이력이 없습니다.</td></tr>`;
     }
 
     render();
