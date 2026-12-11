@@ -331,8 +331,7 @@ function openLogin(){
   <div class="fg"><label>이름 (이력에 기록)</label><input class="inp" id="adName" value="${esc(ADM.name||API.user)}" placeholder="예: 홍길동"></div>
   <div class="fg"><label>${first?'새 비밀번호 (6자 이상)':'관리자 비밀번호'}</label><input class="inp" id="adPw" type="password" autocomplete="current-password"></div>
   ${first?'<div class="fg"><label>비밀번호 확인</label><input class="inp" id="adPw2" type="password" autocomplete="new-password"></div>':''}
-  <div class="err" id="adErr"></div><button class="btn pri" id="adGo" data-act="adminLogin" style="width:100%;justify-content:center;margin-top:6px">${first?'비밀번호 설정 후 로그인':'로그인'}</button>
-  ${!API.url&&!first?`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:12px"><button class="btn" data-act="adminResetPw" style="width:100%;justify-content:center;color:var(--muted)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 16"/><path d="M4 20v-4h4"/></svg>비밀번호 초기화</button><p class="note" style="margin-top:8px">비밀번호를 잊었을 때 쓰는 기능입니다. 이 브라우저에 저장된 관리자 비밀번호만 지우고, 입력한 이력·재고 데이터는 그대로 둡니다.</p></div>`:''}</div>`;
+  <div class="err" id="adErr"></div><button class="btn pri" id="adGo" data-act="adminLogin" style="width:100%;justify-content:center;margin-top:6px">${first?'비밀번호 설정 후 로그인':'로그인'}</button></div>`;
   $('#modal').classList.add('on');$('#veil').classList.add('on');pushOv();
   setTimeout(()=>{const n=$('#adName').value?$('#adPw'):$('#adName');n&&n.focus()},50);
 }
@@ -867,7 +866,6 @@ document.addEventListener('click',e=>{
     case 'adminIn':openLogin();break;
     case 'adminLogin':adminLogin();break;
     case 'adminOut':adminLogout();break;
-    case 'adminResetPw':{if(API.url||!localHash())break;if(!confirm('저장된 관리자 비밀번호를 초기화할까요? (입력한 이력·데이터는 유지됩니다)'))break;try{localStorage.removeItem(HASH_KEY)}catch(e){}ADM={on:false,name:ADM.name,pw:'',exp:0};admSave();renderAll();openLogin();toast('비밀번호가 초기화됐습니다. 새 비밀번호를 설정해 주세요.');break}
     case 'adminPw':{if(!needAdmin())break;const p=prompt('새 관리자 비밀번호 (6자 이상)');if(p&&p.length>=6)sha(p).then(h=>{try{localStorage.setItem(HASH_KEY,h)}catch(e){}toast('관리자 비밀번호를 변경했습니다.')});else if(p!==null)toast('6자 이상 입력하세요.');break}
     case 'entry':if(!needAdmin())break;E.id=null;E.q='';E.part=S.part;openEntry();break;
     case 'entryItem':case 'entryItemIn':{if(!needAdmin())break;E.id=+t.dataset.id;E.type=a==='entryItem'?'OUT':'IN';E.part=ITEMS[E.id].part;E.q='';$('#modal').classList.remove('on');openEntry();break}
