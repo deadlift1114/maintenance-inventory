@@ -171,6 +171,7 @@ tr.click:hover td{background:#f6f9fe}
 .b-ok{background:#e6f7ef;color:#0b8a5b}.b-low{background:#fdecec;color:#c62d2d}.b-warn{background:#fff3da;color:#a86a00}.b-in{background:#e8f1fd;color:#1f64c4}.b-out{background:#fff0e8;color:#c24c20}.b-mute{background:var(--soft);color:var(--muted)}
 .up{color:#c24c20;font-weight:700}.down{color:#0b8a5b;font-weight:700}.flat{color:var(--muted)}
 .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pager{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:12px}.pager button{min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;color:var(--text)}.pager button:hover:not(:disabled){background:var(--soft)}.pager button.on{background:var(--brand);border-color:var(--brand);color:#fff}.pager button:disabled{opacity:.35;cursor:default}
 .lst .it{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
 .lst .it:last-child{border:0}
 .lst .it small{color:var(--muted);display:block;font-size:11px}
@@ -428,7 +429,7 @@ function build(){
 }
 build();
 
-const S={view:'overview',part:'ALL',month:MONTHS[0],win:3,algoPart:'ALL',q:'',stPart:'ALL',stFilter:'ALL',stLimit:400,lgPart:'ALL',lgType:'ALL',lgQ:'',lgMonth:'ALL',lgLimit:150,rptTop:8};
+const S={view:'overview',part:'ALL',month:MONTHS[0],win:3,algoPart:'ALL',q:'',stPart:'ALL',stFilter:'ALL',stLimit:400,lowPg:1,lgPart:'ALL',lgType:'ALL',lgQ:'',lgMonth:'ALL',lgLimit:150,rptTop:8};
 
 /* ================== 집계 함수 ================== */
 const inPart=(it,p)=>p==='ALL'||it.part===p;
@@ -641,10 +642,13 @@ function placeCards(){
   const top=(m,n)=>[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,n);
   const zs=top(zone,7),bs=top(bld,7),zm=Math.max(...zs.map(x=>x[1]),1),bm=Math.max(...bs.map(x=>x[1]),1);
   const low=ITEMS.filter(i=>inPart(i,S.part)&&i.low).sort((a,b)=>(a.stock/(a.basicEff||1))-(b.stock/(b.basicEff||1)));
+  const LPS=10,lpn=Math.max(1,Math.ceil(low.length/LPS));if(S.lowPg>lpn)S.lowPg=lpn;if(!(S.lowPg>=1))S.lowPg=1;
+  const lowPage=low.slice((S.lowPg-1)*LPS,S.lowPg*LPS);
+  const pager=lpn>1?`<div class="pager"><button data-act="lowPg" data-v="${S.lowPg-1}" ${S.lowPg<=1?'disabled':''}>‹</button>${Array.from({length:lpn},(_,k)=>`<button class="${k+1===S.lowPg?'on':''}" data-act="lowPg" data-v="${k+1}">${k+1}</button>`).join('')}<button data-act="lowPg" data-v="${S.lowPg+1}" ${S.lowPg>=lpn?'disabled':''}>›</button></div>`:'';
   const bars=(arr,mx,c)=>arr.map(([k,v])=>`<div class="brow" style="grid-template-columns:minmax(90px,1fr) minmax(60px,1fr) 38px;cursor:default"><div class="nm"><b>${esc(k)}</b></div><div class="bar"><i style="width:${v/mx*100}%;background:${c}"></i></div><div class="q">${v}</div></div>`).join('')||'<div class="empty">데이터 없음</div>';
   return `<section class="row three"><div class="card"><div class="hd"><h3>사용처(ZONE) 출고 건수</h3><small>최근 3개월</small></div>${bars(zs,zm,'#2f7de1')}</div>
   <div class="card"><div class="hd"><h3>사용처(건물) TOP</h3><small>최근 3개월</small></div>${bars(bs,bm,'#1db37a')}</div>
-  <div class="card"><div class="hd"><h3>기준재고 미달 자재</h3><small>${ITEMS.filter(i=>inPart(i,S.part)&&i.low).length}종 전체</small></div><div class="lst">${low.map(i=>`<div class="it" data-act="item" data-id="${i.id}"><div><span style="color:${PM[i.part].c};font-weight:700;font-size:11px">${PM[i.part].ko}</span> ${esc(i.item)}<small>${esc(i.size||i.code)}</small></div><b style="color:var(--red)">${fmt(i.stock)} <span style="color:var(--muted);font-weight:500">/ ${fmt(i.basicEff)}</span></b></div>`).join('')||'<div class="empty">미달 자재가 없습니다.</div>'}</div></div></section>`;
+  <div class="card"><div class="hd"><h3>기준재고 미달 자재</h3><small>${ITEMS.filter(i=>inPart(i,S.part)&&i.low).length}종 · ${low.length?(S.lowPg-1)*LPS+1:0}~${Math.min(S.lowPg*LPS,low.length)}번</small></div><div class="lst">${lowPage.map(i=>`<div class="it" data-act="item" data-id="${i.id}"><div><span style="color:${PM[i.part].c};font-weight:700;font-size:11px">${PM[i.part].ko}</span> ${esc(i.item)}<small>${esc(i.size||i.code)}</small></div><b style="color:var(--red)">${fmt(i.stock)} <span style="color:var(--muted);font-weight:500">/ ${fmt(i.basicEff)}</span></b></div>`).join('')||'<div class="empty">미달 자재가 없습니다.</div>'}</div>${pager}</div></section>`;
 }
 function vOverview(){
   return hero()+kpis()+partRings()+`<section class="row split"><div class="card"><div class="hd"><div><h3>${mLabel(S.month)} 파트별 주요 자재</h3><small>출고 수량 TOP 5 · 한 장으로 보기</small></div><div style="display:flex;gap:8px;align-items:center">${monthSelect()}<button class="btn" data-act="view" data-v="report">보고서 ›</button></div></div>${monthlyBlock(5)}<div class="pblock"><div class="ph"><b>최근 12개월 출고 건수</b><span>${S.part==='ALL'?'파트별 누적':PM[S.part].ko}</span></div>${trendStack()}</div></div>${algoCard(true)}</section>`+placeCards();
@@ -883,8 +887,9 @@ document.addEventListener('click',e=>{
   if(t.tagName==='A')e.preventDefault();
   switch(a){
     case 'view':closeDom();S.view=v;pushNav();renderAll();window.scrollTo(0,0);break;
-    case 'part':S.part=v;S.algoPart=v;S.stPart=v;if(S.view==='data')S.view='overview';pushNav();renderAll();break;
+    case 'part':S.part=v;S.lowPg=1;S.algoPart=v;S.stPart=v;if(S.view==='data')S.view='overview';pushNav();renderAll();break;
     case 'algoPart':S.algoPart=v;renderMain();break;
+    case 'lowPg':if(!t.disabled){S.lowPg=+v;renderMain()}break;
     case 'stPart':S.stPart=v;S.stLimit=400;renderMain();break;
     case 'month':if(t.tagName!=='SELECT'){S.month=v;renderMain()}break;
     case 'item':openItem(+t.dataset.id);break;
