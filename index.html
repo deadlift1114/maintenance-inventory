@@ -237,8 +237,8 @@ html[lang=en] .sheet table.sign th.sg-l{letter-spacing:0;font-size:11.5px}
 .tbar::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
 .tb-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
 .tb-l{display:flex;align-items:center;gap:16px;min-width:0;flex:1 1 520px}
-.tb-bd{flex-shrink:0;background:#fff;color:var(--brand2);font-weight:800;font-size:17px;letter-spacing:.5px;padding:13px 15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.tb-t{font-size:24px;font-weight:800;letter-spacing:-.5px;color:#fff;line-height:1.2}
+.tb-bd{flex-shrink:0;background:#fff;color:var(--brand2);font-weight:800;font-size:17px;letter-spacing:.5px;padding:11px 12px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tb-t{white-space:nowrap;font-size:21px;font-weight:800;letter-spacing:-.5px;color:#fff;line-height:1.2}
 .tb-sub{font-size:13px;color:#fff3e8;margin-top:3px}
 .tb-sub b{color:#fff;text-decoration:underline}
 .tb-s{font-size:12.5px;color:#fff3e8;margin-top:2px;opacity:.95}
@@ -247,7 +247,18 @@ html[lang=en] .sheet table.sign th.sg-l{letter-spacing:0;font-size:11.5px}
 .tb-chip small{font-size:9.5px;font-weight:800;background:rgba(255,255,255,.28);border-radius:4px;padding:1px 5px;letter-spacing:.4px}
 .tb-chip b{font-size:15px;letter-spacing:.3px}
 .tb-d svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2}
+.tb-row{align-items:center}
+.tb-l{flex:1 1 360px;gap:12px}
+.tb-mid{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px}
+.tb-mid .tb-s{margin:0;font-size:11.5px;white-space:nowrap;text-align:center}
 .tb-r{flex:0 0 auto}
+.tb-ck{display:grid;grid-template-columns:78px 78px 112px;gap:7px}
+.tk{background:rgba(0,0,0,.2);border-radius:10px;padding:6px 9px;text-align:left;font-variant-numeric:tabular-nums}
+.tk small{display:flex;align-items:center;gap:4px;font-size:10px;color:#ffe9da;white-space:nowrap}
+.tk small i{font-style:normal;font-size:8.5px;font-weight:800;background:rgba(255,255,255,.28);border-radius:3px;padding:0 3px;letter-spacing:.3px}
+.tk small svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:2}
+.tk b{display:block;font-size:17px;letter-spacing:.3px;margin-top:1px;white-space:nowrap}
+.tk-d b{font-size:13px;line-height:23px}
 .tbar .btn{border-color:rgba(255,255,255,.9);background:#fff;color:var(--text)}
 .tbar .mchip{color:var(--text)}
 .tbar .mchip b{color:var(--text)}
@@ -259,9 +270,10 @@ html[lang=en] .sheet table.sign th.sg-l{letter-spacing:0;font-size:11.5px}
 .tbar .mchip{border-color:transparent}
 .tbar .mchip.on{background:#fff4ec;border:2px solid #3b2316}
 .lang{display:inline-flex;background:rgba(0,0,0,.2);border-radius:99px;padding:3px}
-.lang button{border:0;background:transparent;color:#fff;font-weight:700;font-size:12.5px;padding:7px 15px;border-radius:99px;cursor:pointer}
+.lang button{border:0;background:transparent;color:#fff;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:99px;cursor:pointer}
 .lang button.on{background:#fff;color:var(--brand2)}
-@media(max-width:720px){.tbar{padding:14px 14px 12px;border-radius:14px}.tb-t{font-size:18px}.tb-bd{display:none}.tb-r{width:100%}}
+@media(max-width:1280px){.tb-mid{order:3;width:100%;flex-direction:row;justify-content:space-between;gap:12px;flex-wrap:wrap}.tb-ck{grid-template-columns:90px 90px 128px}}
+@media(max-width:720px){.tbar{padding:14px 14px 12px;border-radius:14px}.tb-t{font-size:18px;white-space:normal}.tb-bd{display:none}.tb-r{width:100%}.tb-mid{width:100%;flex-direction:column;align-items:stretch}.tb-ck{grid-template-columns:1fr 1fr 1.35fr}.tb-mid .tb-s{white-space:normal;text-align:left}.tk{padding:6px 8px}.tk b{font-size:16px}.tk-d b{font-size:12.5px;line-height:25px}}
 @media print{
   body{background:#fff;display:block}
   .sidebar,.top-r,.hero,.noprint,.drawer,.veil,.toast{display:none!important}
@@ -1028,7 +1040,8 @@ function tbar(){
   const last7=MONTHS.slice(0,7).reverse();
   const chips=['overview','report','algo'].includes(S.view)?`<div class="chips">${last7.map(m=>{const st=monthStats(m,S.part);return `<button class="mchip ${m===S.month?'on':''}" data-act="month" data-v="${m}"><small>${m.slice(0,4)}</small><b>${shortM(m)}</b><em>출고 ${st.outN}건</em></button>`}).join('')}</div>`:'';
   const pk=S.part!=='ALL'?` · <b>${PM[S.part].ko}</b> 파트`:'';
-  return `<div class="tbar noprint"><div class="tb-row"><div class="tb-l"><div class="tb-bd">BNCP</div><div class="tb-m"><h1 class="tb-t">${t[0]}</h1><div class="tb-sub">${t[1]}${pk}</div><div class="tb-s">${L(`BNCP 캠프 · Maintenance 담당 ${TB.name} (${TB.tel})`,`BNCP Camp · Maintenance Manager ${TB.nameEn} (${TB.tel})`)}</div><div class="tb-c"><span class="tb-chip"><small>IQ</small>${L('현장','Site')} <b class="ck-iq">${clk('Asia/Baghdad')}</b></span><span class="tb-chip"><small>KR</small>${L('한국','Korea')} <b class="ck-kr">${clk('Asia/Seoul')}</b></span><span class="tb-chip tb-d"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="ck-dt">${clkDate()}</span></span></div></div></div><div class="tb-r"><div class="top-r">${syncChip()}${admChip()}${entryBtn()}<div class="lang"><button class="${LANG==='ko'?'on':''}" data-act="lang" data-v="ko">한국어</button><button class="${LANG==='en'?'on':''}" data-act="lang" data-v="en">EN</button></div></div></div></div>${chips?`<div class="tb-chips">${chips}</div>`:''}</div>`;
+  const tiles=`<div class="tb-ck"><div class="tk"><small><i>IQ</i>${L('현장 시간','Site time')}</small><b class="ck-iq">${clk('Asia/Baghdad')}</b></div><div class="tk"><small><i>KR</i>${L('한국 시간','Korea time')}</small><b class="ck-kr">${clk('Asia/Seoul')}</b></div><div class="tk tk-d"><small><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${L('오늘','Today')}</small><b class="ck-dt">${clkDate()}</b></div></div>`;
+  return `<div class="tbar noprint"><div class="tb-row"><div class="tb-l"><div class="tb-bd">BNCP</div><div class="tb-m"><h1 class="tb-t">${t[0]}</h1><div class="tb-sub">${t[1]}${pk}</div></div></div><div class="tb-mid">${tiles}<div class="tb-s">${L(`BNCP 캠프 · Maintenance 담당 ${TB.name} (${TB.tel})`,`BNCP Camp · Maintenance Manager ${TB.nameEn} (${TB.tel})`)}</div></div><div class="tb-r"><div class="top-r">${syncChip()}${admChip()}${entryBtn()}<div class="lang"><button class="${LANG==='ko'?'on':''}" data-act="lang" data-v="ko">한국어</button><button class="${LANG==='en'?'on':''}" data-act="lang" data-v="en">EN</button></div></div></div></div>${chips?`<div class="tb-chips">${chips}</div>`:''}</div>`;
 }
 function clockTick(){
   const set=(sel,v)=>{const e=document.querySelector(sel);if(e&&e.textContent!==v)e.textContent=v};
