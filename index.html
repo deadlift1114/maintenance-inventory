@@ -169,7 +169,8 @@ tr.click:hover td{background:#f6f9fe}
 .sheet table.sign{width:auto;flex-shrink:0;border-collapse:collapse;table-layout:fixed;border:1.5px solid #222;background:#fff}
 .sheet table.sign th,.sheet table.sign td{border:1px solid #222;text-align:center;padding:0}
 .sheet table.sign th{background:#f3f4f6;font-size:12px;font-weight:700;padding:4px 0;width:92px;color:#111}
-.sheet table.sign th.sg-l{width:34px;font-size:12.5px;line-height:1.5;background:#f3f4f6}
+.sheet table.sign th.sg-l{width:34px;font-size:12.5px;line-height:1.5;background:#f3f4f6;writing-mode:vertical-rl;letter-spacing:4px}
+html[lang=en] .sheet table.sign th.sg-l{letter-spacing:0;font-size:11.5px}
 .sheet table.sign td.sg-b{height:62px}
 @media print{.sheet table.sign th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .sheet .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:12px 0 16px;border-bottom:3px solid #1b1b1b;padding-bottom:10px}
@@ -231,6 +232,21 @@ tr.click:hover td{background:#f6f9fe}
   .modal .stats{grid-template-columns:repeat(2,1fr)}
   .sheet{padding:16px}
 }
+
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#2a2320 0%,#3b2a20 60%,#4a2f1f 100%);color:#fff;border-radius:16px;padding:14px 20px;margin-bottom:16px;box-shadow:var(--shadow);border-bottom:3px solid var(--brand)}
+.tb-l{display:flex;align-items:center;gap:14px;min-width:0}
+.tb-bd{flex-shrink:0;background:#fff;color:var(--brand2);font-weight:800;font-size:15px;letter-spacing:.5px;padding:9px 12px;border-radius:9px}
+.tb-t{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.tb-s{font-size:12.5px;color:#f1dccb;margin-top:2px}
+.tb-c{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.tb-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:9px;padding:5px 10px;font-size:12.5px;color:#fff;font-variant-numeric:tabular-nums}
+.tb-chip small{font-size:9.5px;font-weight:800;background:rgba(255,255,255,.22);border-radius:4px;padding:1px 4px;letter-spacing:.4px}
+.tb-chip b{font-size:15px;letter-spacing:.3px}
+.tb-d svg{width:14px;height:14px;fill:none;stroke:#ffd9bf;stroke-width:2}
+.lang{display:inline-flex;background:rgba(255,255,255,.14);border-radius:99px;padding:3px}
+.lang button{border:0;background:transparent;color:#fff;font-weight:700;font-size:12.5px;padding:6px 14px;border-radius:99px;cursor:pointer}
+.lang button.on{background:#fff;color:var(--brand2)}
+@media(max-width:720px){.tb-t{font-size:16px}.tb-bd{display:none}}
 @media print{
   body{background:#fff;display:block}
   .sidebar,.top-r,.hero,.noprint,.drawer,.veil,.toast{display:none!important}
@@ -542,7 +558,7 @@ function renderSide(){
 }
 
 /* ================== 헤더 ================== */
-const TITLES={overview:['자재 개요','파트별 월간 사용 현황과 다빈도 자재를 한눈에 확인합니다.'],report:['월간 보고서','선택한 월의 파트별 입·출고 현황을 한 장으로 정리합니다.'],algo:['다빈도 자재 분석','출고 빈도·수량·최근성을 합산한 사용지수로 파트별 핵심 자재를 찾습니다.'],stock:['재고 현황','파트별 현재고와 기준재고(3개월분) 대비 상태입니다.'],logs:['입·출고 이력','자재가 어디에 사용되었는지 일자·장소별로 조회합니다.'],data:['데이터 관리','CSV 불러오기·내보내기, 백업과 초기화']};
+const TITLES={overview:['Camp Maintenance 통합 자재 현황','파트별 월간 사용 추이와 주요 자재 변동 및 품목 현황을 통합 조회합니다.'],report:['월간 보고서','선택한 월의 파트별 입·출고 현황을 한 장으로 정리합니다.'],algo:['다빈도 자재 분석','출고 빈도·수량·최근성을 합산한 사용지수로 파트별 핵심 자재를 찾습니다.'],stock:['재고 현황','파트별 현재고와 기준재고(3개월분) 대비 상태입니다.'],logs:['입·출고 이력','자재가 어디에 사용되었는지 일자·장소별로 조회합니다.'],data:['데이터 관리','CSV 불러오기·내보내기, 백업과 초기화']};
 function syncChip(){
   if(!API.url)return `<button class="btn" data-act="view" data-v="data" title="구글 시트 연결 설정"><span class="dotc" style="background:#9aa7ba"></span>로컬 모드</button>`;
   if(SYNC.state==='loading')return `<span class="btn"><span class="dotc" style="background:#f2a413"></span>시트 불러오는 중…</span>`;
@@ -656,7 +672,7 @@ function vOverview(){
 function vReport(){
   const parts=S.part==='ALL'?PARTS:[PM[S.part]];const all=monthStats(S.month,S.part);
   let h=`<div class="filters noprint">${monthSelect()}<select class="sel sm" data-act="rptTop">${[5,8,15,999].map(n=>`<option value="${n}" ${S.rptTop===n?'selected':''}>${n===999?'전체 품목':'파트별 상위 '+n}</option>`).join('')}</select><button class="btn" onclick="window.print()">🖨 인쇄 / PDF</button><button class="btn" data-act="csvReport">CSV 내보내기</button></div>
-  <div class="sheet"><div class="rpt-top"><div class="rpt-t"><h2>${mLabel(S.month)} MAINTENANCE 자재 입·출고 현황</h2></div><table class="sign"><tr><th rowspan="2" class="sg-l">결<br>재</th><th>담당</th><th>팀장</th></tr><tr><td class="sg-b"></td><td class="sg-b"></td></tr></table></div><div class="meta"><span>팀명(파트명): 관리재경팀 캠프운영파트</span><span>기간: ${S.month}-01 ~ ${S.month}-${pad(new Date(+S.month.slice(0,4),+S.month.slice(5),0).getDate())}</span></div>
+  <div class="sheet"><div class="rpt-top"><div class="rpt-t"><h2>${mLabel(S.month)} MAINTENANCE 자재 입·출고 현황</h2></div><table class="sign"><tr><th rowspan="2" class="sg-l">${L('결재','Approval')}</th><th>담당</th><th>팀장</th></tr><tr><td class="sg-b"></td><td class="sg-b"></td></tr></table></div><div class="meta"><span>팀명(파트명): 관리재경팀 캠프운영파트</span><span>기간: ${S.month}-01 ~ ${S.month}-${pad(new Date(+S.month.slice(0,4),+S.month.slice(5),0).getDate())}</span></div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:6px">${[['출고 건수',all.outN+'건','#e8643b'],['출고 품목',all.arr.filter(o=>o.out>0).length+'종','#16212f'],['입고 건수',all.inN+'건','#2f7de1'],['입고 품목',all.arr.filter(o=>o.in>0).length+'종','#16212f']].map(x=>`<div style="background:var(--soft);border-radius:10px;padding:9px 12px"><small style="color:var(--muted)">${x[0]}</small><div style="font-size:20px;font-weight:800;color:${x[2]}">${x[1]}</div></div>`).join('')}</div>`;
   parts.forEach(p=>{
     const st=monthStats(S.month,p.k);const arr=st.arr.filter(o=>o.out>0||o.in>0).sort((a,b)=>b.out-a.out||b.in-a.in).slice(0,S.rptTop);
@@ -868,7 +884,7 @@ window.addEventListener('popstate',e=>{
 })();
 function renderMain(){
   const v={overview:vOverview,report:vReport,algo:vAlgo,stock:vStock,logs:vLogs,data:vData}[S.view];
-  const y=window.scrollY;$('#main').innerHTML=header()+v();window.scrollTo(0,y);attachHero();
+  const y=window.scrollY;$('#main').innerHTML=tbar()+header()+v();window.scrollTo(0,y);attachHero();
   const qi=$('#q');if(qi)qi.addEventListener('input',e=>{S.q=e.target.value;S.stLimit=400;const pos=e.target.selectionStart;renderMain();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)});
   const li=$('#lgq');if(li)li.addEventListener('input',e=>{S.lgQ=e.target.value;S.lgLimit=150;const pos=e.target.selectionStart;renderMain();const n=$('#lgq');n.focus();n.setSelectionRange(pos,pos)});
   const ci=$('#csvIn');if(ci)ci.addEventListener('change',e=>{if(e.target.files[0])importItems(e.target.files[0]);e.target.value=''});
@@ -892,6 +908,7 @@ document.addEventListener('click',e=>{
     case 'month':if(t.tagName!=='SELECT'){S.month=v;renderMain()}break;
     case 'item':openItem(+t.dataset.id);break;
     case 'close':closeAll();break;
+    case 'lang':setLang(v);break;
     case 'adminIn':openLogin();break;
     case 'adminLogin':adminLogin();break;
     case 'adminOut':adminLogout();break;
@@ -933,7 +950,76 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='eQ'){E.q=e.target.value;$('#eItem').innerHTML=entryOpts()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+/* ================== 한국어 / English ================== */
+const LANG_KEY='maint_lang';
+let LANG='ko';try{LANG=localStorage.getItem(LANG_KEY)==='en'?'en':'ko'}catch(e){}
+const I18N={"EX": {"BNCP 자재 입·출고 관리": "BNCP Material In/Out Management", "관리재경팀 · 캠프운영파트": "Finance & Admin Team · Camp Operations", "팀명(파트명): 관리재경팀 캠프운영파트": "Team (Part): Finance & Admin Team, Camp Operations", "배관 (Plumber)": "Plumber", "전기 (Electric)": "Electric", "영선 (Building)": "Building", "에어컨·보일러 (Air Con & Boiler)": "Air Con & Boiler", "부르즈한화 (Burj Hanwha)": "Burj Hanwha", "담당": "Staff", "팀장": "Manager", "결재": "Approval", "Camp Maintenance 통합 자재 현황": "Camp Maintenance Integrated Material Status", "파트별 월간 사용 추이와 주요 자재 변동 및 품목 현황을 통합 조회합니다.": "View monthly usage trends by part, key material changes and item status in one place.", "파트별 월간 사용 현황과 다빈도 자재를 한눈에 확인합니다.": "Monthly usage by part and frequently used materials at a glance.", "선택한 월의 파트별 입·출고 현황을 한 장으로 정리합니다.": "One-page summary of in/out status by part for the selected month.", "출고 빈도·수량·최근성을 합산한 사용지수로 파트별 핵심 자재를 찾습니다.": "Find key materials per part using a usage index combining out-frequency, quantity and recency.", "파트별 현재고와 기준재고(#개월분) 대비 상태입니다.": "Current stock by part versus base stock (#1 months' supply).", "자재가 어디에 사용되었는지 일자·장소별로 조회합니다.": "Look up where materials were used, by date and location.", "CSV 불러오기·내보내기, 백업과 초기화": "CSV import/export, backup and reset", "기준재고 미달 #종 점검이 필요합니다": "#1 items below base stock need checking", "오늘도 안전한 정비, 자재는 충분합니다": "Safe maintenance again today — materials are sufficient", "그림 위 배지를 누르면 파트별로 볼 수 있습니다": "Click a badge on the picture to view by part", "행을 누르면 사용처·월별 추이가 열립니다": "Click a row to see usage locations and monthly trend", "#년 #월 기준 · 최근 #개월 · 원을 누르면 사용처 상세": "As of @M2 #1 · last #3 months · click a bubble for usage details", "#년 #월 출고 이력이 없습니다.": "No out history for @M2 #1.", "#년 #월 파트별 주요 자재": "Key materials by part, @M2 #1", "#년 #월 MAINTENANCE 자재 입·출고 현황": "@M2 #1 MAINTENANCE Material In/Out Status", "출고 수량 TOP # · 한 장으로 보기": "Top #1 by out quantity · one-page view", "= 현재고 ÷ 최근 #개월(#~#월) 월평균 출고량. #개월 미만이면 빨간색으로 표시합니다.": "= current stock ÷ monthly average out over the last #1 months (@M2–@M3). Shown in red if under #4 months.", "는 엑셀 BASIC STOCK(#개월) 값을 쓰고, 값이 없으면 월평균 출고 × #개월로 자동 계산합니다.": " uses the Excel BASIC STOCK (#1 months) value; if empty it is auto-calculated as monthly average out × #2 months.", "사용지수 = 출고 빈도 #% + 출고 수량 #% + 최근성 #% (파트 내 백분위) · 원이 클수록 자주 쓰는 자재": "Usage index = out frequency #1% + out quantity #2% + recency #3% (percentile within part) · bigger bubble = more frequently used", "로 환산해 개·m·롤 등 단위 차이를 없앴습니다. 점수가 높을수록 상시 비치가 필요한 핵심 자재입니다.": " to remove unit differences (pcs, m, rolls). A higher score means a key material that should always be kept in stock.", "항목별 값은 같은 파트 안에서": "Each value is converted within the same part to a", "기간 내 출고 건수 — 자주 꺼내는 자재일수록 높음": "Out count in period — higher for materials taken out often", "기간 내 총 출고량": "Total out quantity in period", "최근 달일수록 가중(월 #배씩 감쇠)한 출고량": "Out quantity weighted toward recent months (decays ×#1 per month)", "입·출고 등록·삭제와 품목 CSV 반영은": "In/out registration, deletion and item CSV import are for", "를 아는 사람만 할 수 있습니다. 구글 시트(서버)에서도 한 번 더 확인합니다.": " holders only. The Google Sheet (server) verifies it again.", "처음 사용입니다. 이 브라우저에서 사용할": "First use. Please set the", "를 정해 주세요.": " to use in this browser.", "입·출고 등록·삭제는 관리자만 할 수 있습니다.": "Only admins can register or delete in/out records.", "입니다.": ".", "입니다. 입력한 내용이 이 브라우저에만 저장됩니다.": ". Entries are saved only in this browser.", "로컬 모드의 관리자 비밀번호는 이 브라우저에서 화면을 잠그는 용도입니다. 개발자도구 등으로 우회할 수 있으므로": "The local-mode admin password only locks the screen in this browser and can be bypassed with developer tools, so", "여러 명이 쓰는 환경에서는 구글 시트 연결(서버 검증)": "in a multi-user environment use the Google Sheet connection (server verification)", "을 사용하세요.": ".", "와 같은 비밀번호로 로그인해야 하며, 서버(Apps Script)에서도 같은 비밀번호를 검사합니다. 비밀번호를 바꾸려면 스크립트 속성 ADMIN_KEY 를 수정하세요.": " — log in with the same password; the server (Apps Script) also checks it. To change the password, edit the script property ADMIN_KEY.", "구글 시트 스크립트 속성 ADMIN_KEY": "Google Sheet script property ADMIN_KEY", "(관리자 로그인 이름으로 기록됩니다)": "(recorded under your admin login name)", "입력자:": "Entered by:", "관리자 로그인이 필요합니다.": "Admin login required.", "관리자 모드를 종료했습니다.": "Admin mode ended.", "관리자 비밀번호를 변경했습니다.": "Admin password changed.", "#분": "# min", "연결 정보는 이 브라우저에만 저장되며 GitHub 파일에는 들어가지 않습니다. 연결되면 입·출고 등록과 삭제가 구글 시트(Logs, Items)에 바로 기록되고, 시트에서 직접 고친 값도 ↻ 동기화로 화면에 반영됩니다.": "Connection info is stored only in this browser, not in the GitHub file. Once connected, in/out registrations and deletions are written straight to the Google Sheet (Logs, Items), and values edited in the sheet are reflected via ↻ sync.", "직접 등록한 이력과 CSV로 수정한 재고는 이 브라우저에만 저장됩니다. 구글 시트를 연결하면 이 한계가 사라집니다.": "Entries you register and stock edited via CSV are saved only in this browser. Connecting a Google Sheet removes this limitation.", "엑셀 상세 시트와 같은 열(Date, ZONE, BUILDING NAME, BUILDING NO, ROOM NO, Remarks)로 내보냅니다.": "Exports with the same columns as the Excel detail sheet (Date, ZONE, BUILDING NAME, BUILDING NO, ROOM NO, Remarks).", "엑셀 상세 시트와 같은 열(Date, ZONE, BUILDING NAME, BUILDING NO, ROOM NO, Remarks)로 내보냅니다. 이 브라우저에서 직접 등록한 이력은": "Exports with the same columns as the Excel detail sheet (Date, ZONE, BUILDING NAME, BUILDING NO, ROOM NO, Remarks). History you registered in this browser", "열로 CSV(UTF#) 저장 후 불러오면 같은 파트·코드·품명·규격 자재의 현재고/기준재고가 갱신되고, 없는 자재는 새로 추가됩니다.": "columns. Save as CSV (UTF-8) and import: current/base stock of items with the same part, code, name and size are updated, and missing items are added.", "열로 CSV(UTF#) 저장 후 불러오면 같은 파트·코드·품명·규격 자재의 현재고/기준재고가 갱신되고, 없는 자재는 새로 추가됩니다. (구글 시트 Items 에 반영됩니다)": "columns. Save as CSV (UTF-8) and import: current/base stock of items with the same part, code, name and size are updated, and missing items are added. (Applied to the Google Sheet Items tab.)", "에서 언제든 이전 상태로 되돌릴 수 있고, 매일 새벽 #시에 드라이브": ", you can revert to a previous state at any time, and every day at #1 AM a copy is made in the Drive", "폴더에 사본이 만들어집니다(최근 #개 보관).": "folder (the latest #1 are kept).", "파일 > 버전 기록": "File > Version history", "기준일 ### · 자재 #종 · 이력 #건(#~#) · 재고는 #월 월간 보고서 값을 우선 적용하고, 없으면 파트별 대장(Total 시트)의 잔량을 사용했습니다.": "As of #1#2#3 · #4 items · #5 history rows (#6–#7) · Stock uses the @M8 monthly report value first, otherwise the balance from each part ledger (Total sheet).", "기간: ### ~ ###": "Period: #1#2#3 ~ #4#5#6", "#월 #건": "@M1 #2 cases", "새 비밀번호 (#자 이상)": "New password (at least #1 characters)", "관리자 # 님으로 로그인했습니다. (#분간 유지)": "Logged in as admin. (kept for #2 min)", "같은 파트·코드·품명·규격 행이 #개 이상 있습니다. 원본 엑셀에서 정리하세요.": "Two or more rows share the same part, code, name and size. Clean up in the source Excel.", "마지막 동기화 #:# · 자재 #종 · 이력 #건": "Last sync #1:#2 · #3 items · #4 history rows", "구글 시트의": "In the Google Sheet,", "엑셀에서": "In Excel, save with", "열로 CSV(UTF-#) 저장 후 불러오면 같은 파트·코드·품명·규격 자재의 현재고/기준재고가 갱신되고, 없는 자재는 새로 추가됩니다.": "columns as CSV (UTF-8) and import: current/base stock of items with the same part, code, name and size is updated, and missing items are added.", "열로 CSV(UTF-#) 저장 후 불러오면 같은 파트·코드·품명·규격 자재의 현재고/기준재고가 갱신되고, 없는 자재는 새로 추가됩니다. (구글 시트 Items 에 반영됩니다)": "columns as CSV (UTF-8) and import: current/base stock of items with the same part, code, name and size is updated, and missing items are added. (Applied to the Google Sheet Items tab.)"}, "PH": {"자재 개요": "Material Overview", "월간 보고서": "Monthly Report", "다빈도 자재 분석": "Frequent-Use Analysis", "다빈도 자재 알고리즘 맵": "Frequent-Use Algorithm Map", "다빈도 자재 버블맵": "Frequent-Use Bubble Map", "다빈도 분석": "Frequent-Use Analysis", "재고 현황": "Stock Status", "입·출고 이력": "In/Out History", "입·출고 전체": "All In/Out", "입·출고 등록": "Register In/Out", "데이터 관리": "Data Management", "개요": "Overview", "자재 파트": "Material Parts", "전체 파트": "All Parts", "에어컨·보일러": "Air Con & Boiler", "부르즈한화": "Burj Hanwha", "전기": "Electric", "배관": "Plumber", "영선": "Building", "기준재고 충족률": "Base-Stock Fill Rate", "기준재고 미달 자재": "Materials Below Base Stock", "기준재고 미달만": "Below base stock only", "기준재고 미달": "Below Base Stock", "기준재고(3M)": "Base stock (3M)", "기준재고": "Base Stock", "기준 설정": "base set", "기준일": "As of", "기준": "Base", "미달": "Short", "정상": "OK", "재고없음": "Out of stock", "음수 재고만": "Negative stock only", "음수": "Negative", "관리 자재": "Managed Materials", "최근 이력": "Recent History", "전체 보기": "View all", "전체 분석": "Full analysis", "보고서": "Report", "내가 등록한 최근 이력": "My recent entries", "내가 등록한 이력만": "My entries only", "이력 없음": "No history", "아직 등록한 이력이 없습니다.": "No entries registered yet.", "미달 자재가 없습니다.": "No materials below base stock.", "출고 이력이 없습니다.": "No out history.", "위 목록에서 자재를 선택하세요.": "Select a material from the list above.", "출고 건수": "Out Count", "출고 품목": "Out Items", "입고 건수": "In Count", "입고 품목": "In Items", "출고 빈도": "Out frequency", "출고 수량": "Out quantity", "출고 이력": "Out history", "누적 출고": "Cumulative out", "월 평균 출고": "Avg monthly out", "파트별 누적": "Cumulative by part", "사용 이력 있는 자재": "Materials with usage", "월별 입·출고 추이": "Monthly in/out trend", "입고 등록": "Register In", "이 자재 출고 등록": "Register Out for this item", "출고 (Out −)": "Out (−)", "입고 (In +)": "In (+)", "출고": "Out", "입고": "In", "점검이 필요합니다": "need checking", "주 사용처 / 비고": "Main use / Remarks", "주 사용처": "Main use", "사용처 (ZONE · 건물 · 번호 · 호실)": "Location (ZONE · Building · No. · Room)", "사용처(ZONE) 출고 건수": "Out count by ZONE", "사용처(건물) TOP": "Top buildings", "사용처": "Location", "어디에 사용했나 (사용처별 출고)": "Where was it used (out by location)", "사용지수 순위": "Usage index ranking", "사용지수": "Usage index", "알고리즘 설명": "Algorithm", "최근성": "Recency", "백분위": "percentile", "빈도": "Frequency", "횟수": "Count", "추세": "Trend", "소진예상": "Est. runway", "현재고": "Current stock", "최근 달일수록": "the more recent", "최근": "Recent", "현재": "Current", "자동": "Auto", "재고": "Stock", "수량": "Qty", "일자 (Date)": "Date", "일자": "Date", "품명 · 코드 · 규격 검색": "Search name · code · size", "품명 · 코드 · 장소 · 비고 검색": "Search name · code · place · remarks", "자재 검색 (품명 · 코드 · 규격)": "Search materials (name · code · size)", "자재 선택": "Select material", "선택월": "Month", "품명": "Name", "규격": "Size", "코드": "Code", "구분": "Type", "비고 / 담당자": "Remarks / Person in charge", "비고": "Remarks", "미기재": "N/A", "중복": "Duplicate", "상태": "Status", "자재": "Material", "파트별 상위": "Top per part", "파트별": "By part", "파트": "Part", "전체 기간": "All periods", "전체 품목": "All items", "전체 이력 CSV": "All history CSV", "전체": "All", "개월+": "mo+", "개월": "mo", "더 보기": "Show more", "종": " items", "건": " cases", "이상": "or more", "구글 시트 연결 설정": "Google Sheet connection settings", "구글 시트 연결 모드": "Google Sheet connected mode", "구글 시트 연결 (원본 저장소)": "Google Sheet connection (source storage)", "구글 시트 연결됨": "Google Sheet connected", "구글 시트 연결": "Google Sheet connected", "구글 시트 데이터를 표시 중입니다.": "Showing Google Sheet data.", "구글 시트와 다시 동기화": "Re-sync with Google Sheet", "로컬 모드": "Local mode", "마지막 동기화": "Last sync", "저장 및 연결 테스트": "Save & test connection", "연결 해제": "Disconnect", "연결 키 (스크립트 속성 API_KEY 와 동일)": "Connection key (same as script property API_KEY)", "웹 앱 URL": "Web app URL", "배포 후 복사한 웹 앱 URL": "Web app URL copied after deployment", "구글 시트": "Google Sheet", "관리자 로그인": "Admin Login", "관리자 로그아웃": "Admin Logout", "관리자 모드": "Admin Mode", "관리자 비밀번호 변경": "Change admin password", "관리자 비밀번호": "Admin password", "관리자": "Admin", "로그아웃 상태 (조회만 가능)": "Logged out (view only)", "로그아웃": "Logout", "로그인됨": "Logged in", "로그인": "Login", "비밀번호 설정 후 로그인": "Set password & log in", "비밀번호 확인": "Confirm password", "새 비밀번호 (#자 이상)": "New password (at least #1 characters)", "이름 (이력에 기록)": "Name (recorded in history)", "입력자 이름 (이력에 기록)": "Entered-by name (recorded in history)", "클릭하면 관리자 모드 종료": "Click to end admin mode", "예: 홍길동": "e.g. John Doe", "CSV 내보내기": "Export CSV", "CSV 불러오기 (관리자)": "Import CSV (admin)", "CSV 불러오기": "Import CSV", "🔒 복원·초기화 (관리자)": "🔒 Restore/Reset (admin)", "🔒 입·출고 등록은 관리자 로그인 후 가능합니다": "🔒 Admin login required to register in/out", "🖨 인쇄 / PDF": "🖨 Print / PDF", "인쇄 / PDF": "Print / PDF", "내 입력 초기화": "Reset my entries", "백업 저장(JSON)": "Save backup (JSON)", "백업 / 복원": "Backup / Restore", "백업 복원": "Restore backup", "백업": "Backup", "현재 품목 내보내기": "Export current items", "양식 받기": "Get template", "품목 CSV (재고 · 기준재고)": "Item CSV (stock · base stock)", "기본 데이터 정보": "Basic data info", "처리 및 재고 반영": "Process & update stock", "내보내기": "Export", "불러오기": "Import", "갱신": "updated", "거실": "Living room", "영빈관": "Guest House", "홍": "Hong", "그림 위 배지": "badge on the picture", "캠프 자재 창고와 작업 현장": "Camp material warehouse and work site", "파트 보기": " part view", "유지": "Flat", "담당": "Staff", "팀장": "Manager", "IQ 현장": "IQ Site", "KR 한국": "KR Korea", "현장": "Site", "한국": "Korea", "BNCP 캠프": "BNCP Camp", "BNCP 자재 입·출고 관리": "BNCP Material In/Out Management", "규격(36W·18W 등): 같은 품명의 원을 구분할 수 있도록 이름 아래 한 줄로 함께 표시": "Size (36W·18W etc.): shown on a line below the name so same-name bubbles can be told apart", "자재대장_백업": "material_ledger_backup", "한국어": "한국어", "상위": "top", "표시": "shown", "예:": "e.g.", "교체": "Replaced", "이력": "history"}};
+const MON=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const HAN=/[가-힣]/;
+const L=(ko,en)=>LANG==='en'?en:ko;
+const I18N_RX=[
+  [/^관리자 (.+) 님으로 로그인했습니다\. \((\d+)분간 유지\)$/,'Logged in as admin $1. (kept for $2 min)'],
+  [/(\d+)~(\d+)번/g,'$1–$2'],
+  [/(\d{1,2})월\s?(\d{1,2})일/g,(m,mo,dd)=>MON[+mo]+' '+dd],
+  [/(\d{4})년 (\d{1,2})월/g,(m,y,mo)=>MON[+mo]+' '+y],
+  [/(\d{1,2})월/g,(m,mo)=>MON[+mo]||m],
+  [/출고 (\d+)건/g,'Out $1'],[/입고 (\d+)건/g,'In $1'],
+  [/(\d+)분간/g,'$1 min'],[/(\d+)건/g,(m,n)=>n+(+n===1?' case':' cases')],[/(\d+)종/g,(m,n)=>n+(+n===1?' item':' items')],
+  [/(\d+)개월\+/g,'$1 mo+'],[/(\d+)개월/g,'$1 mo'],[/(\d+)개/g,'$1'],[/(\d+)시/g,'$1']
+];
+const I18N_PH=Object.keys(I18N.PH).sort((a,b)=>b.length-a.length);
+const I18N_PHRE=new RegExp(I18N_PH.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+function i18nFill(t,nums){return t.replace(/@M(\d)/g,(m,d)=>MON[+String(nums[d-1]).replace(/\D/g,'')]||'').replace(/#(\d)/g,(m,d)=>nums[d-1]!==undefined?nums[d-1]:'')}
+function trStr(s){
+  if(!HAN.test(s))return s;
+  const lead=s.match(/^[\s·]*/)[0],trail=s.match(/[\s·]*$/)[0],core=s.slice(lead.length,s.length-trail.length);
+  const nums=[];const key=core.replace(/-?\d[\d,.]*/g,m=>{nums.push(m);return '#'});
+  const e=I18N.EX[key];if(e!==undefined)return lead+i18nFill(e,nums)+trail;
+  let r=core;for(const [re,f] of I18N_RX)r=r.replace(re,f);
+  r=r.replace(I18N_PHRE,m=>I18N.PH[m]);
+  return lead+r+trail;
+}
+function trNode(n){
+  if(n.nodeType===3){const v=n.nodeValue;if(HAN.test(v)){const t=trStr(v);if(t!==v)n.nodeValue=t}return}
+  if(n.nodeType!==1)return;
+  const tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE')return;
+  for(const a of ['title','placeholder','aria-label']){const v=n.getAttribute&&n.getAttribute(a);if(v&&HAN.test(v)){const t=trStr(v);if(t!==v)n.setAttribute(a,t)}}
+}
+function trTree(root){
+  if(!root)return;trNode(root);
+  if(root.nodeType!==1&&root.nodeType!==11)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode(n);
+}
+const I18N_MO=new MutationObserver(ms=>{
+  if(LANG!=='en')return;
+  I18N_MO.disconnect();
+  try{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else if(m.type==='characterData')trNode(m.target)}}finally{I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true})}
+});
+function i18nStart(){I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true})}
+function setLang(l){
+  LANG=l==='en'?'en':'ko';try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}
+  document.documentElement.lang=LANG;document.title=L('BNCP 자재 입·출고 관리','BNCP Material In/Out Management');
+  I18N_MO.disconnect();closeDom&&closeDom();renderAll();
+  if(LANG==='en'){trTree(document.body)}
+  i18nStart();clockTick(true);
+}
+['confirm','alert','prompt'].forEach(f=>{const o=window[f].bind(window);window[f]=(m,...r)=>o(LANG==='en'&&typeof m==='string'?trStr(m):m,...r)});
+/* ---- 상단 정보 바 (담당자 · 이라크/한국 시간 · 날짜) ---- */
+const TB={name:'김수환',nameEn:'Kim Su-hwan',tel:'0780-926-2434'};
+function clk(tz){return new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}
+function clkDate(){return new Intl.DateTimeFormat(LANG==='en'?'en-US':'ko-KR',{timeZone:'Asia/Baghdad',month:LANG==='en'?'short':'long',day:'numeric',weekday:'short'}).format(new Date())}
+function tbar(){
+  return `<div class="tbar noprint"><div class="tb-l"><div class="tb-bd">BNCP</div><div class="tb-m"><div class="tb-t">${L('Maintenance 자재 입·출고 관리 시스템','Maintenance Material In/Out Management System')}</div><div class="tb-s">${L(`BNCP 캠프 · Maintenance 담당 ${TB.name} (${TB.tel})`,`BNCP Camp · Maintenance Manager ${TB.nameEn} (${TB.tel})`)}</div><div class="tb-c"><span class="tb-chip"><small>IQ</small>${L('현장','Site')} <b class="ck-iq">${clk('Asia/Baghdad')}</b></span><span class="tb-chip"><small>KR</small>${L('한국','Korea')} <b class="ck-kr">${clk('Asia/Seoul')}</b></span><span class="tb-chip tb-d"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="ck-dt">${clkDate()}</span></span></div></div></div><div class="tb-r"><div class="lang"><button class="${LANG==='ko'?'on':''}" data-act="lang" data-v="ko">한국어</button><button class="${LANG==='en'?'on':''}" data-act="lang" data-v="en">EN</button></div></div></div>`;
+}
+function clockTick(){
+  const set=(sel,v)=>{const e=document.querySelector(sel);if(e&&e.textContent!==v)e.textContent=v};
+  set('.ck-iq',clk('Asia/Baghdad'));set('.ck-kr',clk('Asia/Seoul'));set('.ck-dt',clkDate());
+}
+setInterval(clockTick,1000);
+
 renderAll();
+if(LANG==='en'){document.documentElement.lang='en';document.title='BNCP Material In/Out Management';trTree(document.body)}
+i18nStart();
 if(API.url){SYNC.state='loading';renderAll();refresh(false)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MODE==='api'&&Date.now()-SYNC.at>90000)refresh(false)});
 </script>
