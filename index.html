@@ -318,6 +318,8 @@ html[lang=en] .sheet table.sign th.sg-l{letter-spacing:0;font-size:11.5px}
 @media print{body.po-print>*:not(#poPrint){display:none!important}body.po-print #poPrint{display:block!important;padding:0;background:#fff}}
 .sidebar::after{content:"";flex:0 0 24px}
 .tb-chips,.tbar .chips{max-width:100%}
+@media(max-width:1200px){.tbar .chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow-x:visible}}
+@media(max-width:560px){.tbar .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){.tbar .chips,.chips{flex-wrap:wrap;overflow-x:visible;width:100%}.tb-chips{width:100%}}
 @media screen{.rpt-more{display:none}}
 .mini-svg{width:100%;height:56px;display:block;background:#f6f8fb;border-radius:4px}
@@ -420,10 +422,17 @@ function addAmt(t,it,q){if(it.price==null||!q)return;t[curOf(it)]+=it.price*q}
 const totRows=t=>CURS.map(c=>`<div style="display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums"><span style="color:var(--muted);font-size:11px">${c}</span><b>${money(t[c],c)}</b></div>`).join('');
 const totInline=t=>CURS.map(c=>`${c} ${money(t[c],c)}`).join(' · ');
 function stockVal(fn){const t=newTot();ITEMS.forEach(i=>{if(fn(i))addAmt(t,i,i.stock)});return t}
-/* ---------- 거래 당시 단가(Logs 의 unit_price·currency)로 금액 계산 ----------
-   단가·통화가 기록되지 않은 옛 이력은 현재 단가로 대체하지 않고 미집계(-)로 제외합니다. */
+/* ---------- 금액 계산용 단가: 거래 당시 단가 우선, 없으면 품목 현재 단가로 대체 ----------
+   ① 이력에 unit_price·currency 가 기록돼 있으면 그 거래 당시 단가를 씁니다.
+   ② 단가 기록이 없는 옛 이력(단가 열 추가 전)은 그 품목의 현재 단가(Items 의 unit_price·currency)로 계산합니다. */
+function logPriceEff_(l){
+  if(l.price!=null)return {p:l.price,c:logCur_(l.cur)||'USD',own:true};
+  const it=l.it;
+  if(it&&it.price!=null&&it.price>=0)return {p:it.price,c:curOf(it),own:false};
+  return null;
+}
 const newAmt=()=>({USD:0,IQD:0,n:{USD:0,IQD:0}});
-function addLogAmt(t,l,q){if(l.price==null||!q)return;const c=logCur_(l.cur)||'USD';t[c]+=l.price*q;t.n[c]++}
+function addLogAmt(t,l,q){if(!q)return;const e=logPriceEff_(l);if(!e)return;t[e.c]+=e.p*q;t.n[e.c]++}
 function logAmtOf(logs,kind){const t=newAmt();logs.forEach(l=>addLogAmt(t,l,kind==='in'?l.in:l.out));return t}
 const amtCell=t=>{const a=CURS.filter(c=>t.n[c]).map(c=>money(t[c],c));return a.length?a.join('<br>'):'-'};
 const amtInline=t=>{const a=CURS.filter(c=>t.n[c]).map(c=>c+' '+money(t[c],c));return a.length?a.join(' · '):'-'};
@@ -614,8 +623,9 @@ function periodStats(m,part){
   LOGS.forEach(l=>{if(!l.date.startsWith(m)||!inPart(l.it,part))return;
     let o=per.get(l.it);if(!o){o={it:l.it,out:0,in:0,n:0,pl:new Map(),outA:newAmt(),inA:newAmt(),pq:{USD:0,IQD:0},pa:{USD:0,IQD:0}};per.set(l.it,o)}
     addLogAmt(outA,l,l.out);addLogAmt(inA,l,l.in);addLogAmt(o.outA,l,l.out);addLogAmt(o.inA,l,l.in);
-    if(l.price==null){if(l.out>0)missUp++;if(l.in>0)missIn++}
-    if(l.price!=null){const c=logCur_(l.cur)||'USD';const q=(l.out||0)+(l.in||0);if(q>0){o.pq[c]+=q;o.pa[c]+=l.price*q}}
+    const lpe=logPriceEff_(l);   // 거래 당시 단가 → 없으면 품목 현재 단가
+    if(!lpe){if(l.out>0)missUp++;if(l.in>0)missIn++}
+    else{const q=(l.out||0)+(l.in||0);if(q>0){o.pq[lpe.c]+=q;o.pa[lpe.c]+=lpe.p*q}}
     if(l.out>0){o.out+=l.out;o.n++;outN++;outQ+=l.out;const p=place(l);o.pl.set(p,(o.pl.get(p)||0)+l.out)}
     if(l.in>0){o.in+=l.in;inN++;inQ+=l.in}});
   const arr=[...per.values()];arr.forEach(o=>{let b=['',0];o.pl.forEach((v,k)=>{if(v>b[1])b=[k,v]});o.top=b[0]});
@@ -847,8 +857,10 @@ function signTable(){
 }
 function missNote(a){
   const n=(a.missUp||0)+(a.missIn||0);
-  return L(`금액 = 각 입·출고 기록의 거래 당시 단가 × 수량. 단가·통화가 기록되지 않은 옛 이력 ${n}건은 현재 단가로 대체하지 않고 미집계(-)로 제외했습니다. USD와 IQD는 환산하지 않고 각각 따로 합계합니다.`,
-    `Amount = qty × the unit price recorded at the time of each entry. ${n} older entries with no recorded unit price are not replaced with the current price and are excluded as unrecorded (-). USD and IQD are not converted; each is totaled separately.`);
+  const tail=n?L(`<br><small>단가를 찾지 못한 이력: 출고 ${a.missUp||0}건 · 입고 ${a.missIn||0}건</small>`,
+    `<br><small>Entries with no unit price at all: ${a.missUp||0} out · ${a.missIn||0} in</small>`):'';
+  return L('금액 = 거래 당시 기록된 단가(미기록 기존 이력은 현재 단가 기준) × 수량. 단가가 없는 품목은 제외했으며, USD와 IQD는 환산하지 않고 각각 따로 합계합니다.',
+    'Amount = qty × the unit price recorded at the time of the transaction (for older entries with no recorded price, the current unit price). Items with no unit price are excluded; USD and IQD are not converted and are totaled separately.')+tail;
 }
 function rptFilters(){
   const y=S.rptMode==='year',ys=YEARS.length?YEARS:[String(new Date().getFullYear())];
@@ -1363,9 +1375,9 @@ function clkDate(){return new Intl.DateTimeFormat(LANG==='en'?'en-US':'ko-KR',{t
 function tbar(){
   const yr=S.view==='report'&&S.rptMode==='year';
   const t=yr?[L('연간 결산','Annual Summary'),L('선택한 연도의 파트별 입·출고와 비용을 한 장으로 정리합니다.','One-page annual summary of in/out and cost by part.')]:TITLES[S.view];
-  const last7=MONTHS.slice(0,7).reverse();
+  const last12=MONTHS.slice(0,12).reverse();
   const chips=yr?`<div class="chips">${YEARS.map(y=>{const st=yearStats(y,S.part);return `<button class="mchip ${y===S.year?'on':''}" data-act="rptYear" data-v="${y}"><small>${y}</small><b>${L('연간','Year')}</b><em>${L('출고','Out')} ${st.outN}${L('건','')}</em></button>`}).join('')}</div>`
-  :['overview','report','algo'].includes(S.view)?`<div class="chips">${last7.map(m=>{const st=monthStats(m,S.part);return `<button class="mchip ${m===S.month?'on':''}" data-act="month" data-v="${m}"><small>${m.slice(0,4)}</small><b>${shortM(m)}</b><em>출고 ${st.outN}건</em></button>`}).join('')}</div>`:'';
+  :['overview','report','algo'].includes(S.view)?`<div class="chips">${last12.map(m=>{const st=monthStats(m,S.part);return `<button class="mchip ${m===S.month?'on':''}" data-act="month" data-v="${m}"><small>${m.slice(0,4)}</small><b>${shortM(m)}</b><em>출고 ${st.outN}건</em></button>`}).join('')}</div>`:'';
   const pk=S.part!=='ALL'?` · <b>${PM[S.part].ko}</b> 파트`:'';
   const tiles=`<div class="tb-ck"><div class="tk"><small><i>IQ</i>${L('현장 시간','Site time')}</small><b class="ck-iq">${clk('Asia/Baghdad')}</b></div><div class="tk"><small><i>KR</i>${L('한국 시간','Korea time')}</small><b class="ck-kr">${clk('Asia/Seoul')}</b></div><div class="tk tk-d"><small><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${L('오늘','Today')}</small><b class="ck-dt">${clkDate()}</b></div></div>`;
   return `<div class="tbar noprint"><div class="tb-row"><div class="tb-l"><div class="tb-bd">BNCP</div><div class="tb-m"><h1 class="tb-t">${t[0]}</h1><div class="tb-sub">${t[1]}${pk}</div></div></div><div class="tb-mid">${tiles}<div class="tb-s">${L(`BNCP 캠프 · Maintenance 담당 ${TB.name} (${TB.tel})`,`BNCP Camp · Maintenance Manager ${TB.nameEn} (${TB.tel})`)}</div></div><div class="tb-r"><div class="top-r">${syncChip()}${admChip()}${entryBtn()}<div class="lang"><button class="${LANG==='ko'?'on':''}" data-act="lang" data-v="ko">한국어</button><button class="${LANG==='en'?'on':''}" data-act="lang" data-v="en">EN</button></div></div></div></div>${chips?`<div class="tb-chips">${chips}</div>`:''}</div>`;
