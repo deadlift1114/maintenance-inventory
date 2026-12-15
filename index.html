@@ -1920,5 +1920,65 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!API.url)
 </script>
 <!-- ===== /통합 자재 빠른 검색 ===== -->
 
+<!-- ===== 왼쪽 사이드바 계절별 자동 테마 (독립 블록) — </body> 바로 위에 통째로 붙여 넣으세요 ===== -->
+<style>
+/* 상단 주황 바(.tbar)는 그대로 두고, 왼쪽 세로 사이드바(.sidebar = #side) 배경색만 계절에 맞춰 바꿉니다. */
+.sidebar{transition:background .4s ease,background-image .4s ease}
+.sidebar.season-winter{background:linear-gradient(180deg,#3b6fc2 0%,#1f4488 100%)}
+.sidebar.season-spring{background:linear-gradient(180deg,#5c9b3c 0%,#2f6829 100%)}
+.sidebar.season-summer{background:linear-gradient(180deg,#0d8ea8 0%,#065a73 100%)}
+.sidebar.season-autumn{background:linear-gradient(180deg,#f37321 0%,#c84b0c 100%)}
+/* 계절 워터마크: 우측 하단에 은은하게. 클릭·스크롤을 가로채지 않음 */
+.sidebar::after{content:'';position:absolute;right:12px;bottom:14px;font-size:48px;line-height:1;opacity:.14;pointer-events:none;user-select:none}
+.sidebar.season-winter::after{content:'❄️'}
+.sidebar.season-spring::after{content:'🌿'}
+.sidebar.season-summer::after{content:'☀️'}
+.sidebar.season-autumn::after{content:'🍁'}
+/* 오렌지 배경 전제였던 크림색 작은 글씨는 겨울·봄·여름 배경에서 흰색 계열로 (가을은 기존 그대로) */
+.sidebar.season-winter .brand span,.sidebar.season-winter .nav-title,.sidebar.season-winter .nav .cnt,
+.sidebar.season-spring .brand span,.sidebar.season-spring .nav-title,.sidebar.season-spring .nav .cnt,
+.sidebar.season-summer .brand span,.sidebar.season-summer .nav-title,.sidebar.season-summer .nav .cnt{color:rgba(255,255,255,.82)}
+.sidebar.season-winter .side-card h4,.sidebar.season-winter .side-card p,
+.sidebar.season-spring .side-card h4,.sidebar.season-spring .side-card p,
+.sidebar.season-summer .side-card h4,.sidebar.season-summer .side-card p{color:rgba(255,255,255,.86)}
+/* 모바일(≤900px)에서는 사이드바가 가로 스크롤 바로 바뀌므로 워터마크를 숨깁니다 */
+@media(max-width:900px){.sidebar::after{display:none}}
+</style>
+<script>
+/* 계절 판정: S.month("YYYY-MM")의 월 → 없거나 형식이 다르면 오늘 날짜의 월 */
+(function(){
+  var SEASON={12:'winter',1:'winter',2:'winter',3:'spring',4:'spring',5:'spring',6:'summer',7:'summer',8:'summer',9:'autumn',10:'autumn',11:'autumn'};
+  var CLS=['season-winter','season-spring','season-summer','season-autumn'];
+  function monthNo(){
+    try{
+      var v=(typeof S!=='undefined'&&S.month!=null)?String(S.month):'';
+      var g=/^(\d{4})-(\d{1,2})$/.exec(v);
+      if(g){var n=parseInt(g[2],10);if(n>=1&&n<=12)return n}
+    }catch(e){}
+    return new Date().getMonth()+1;
+  }
+  function apply(){
+    var el=document.getElementById('side');if(!el)return;
+    var s='season-'+SEASON[monthNo()];
+    if(el.dataset.season===s)return;               /* 이미 맞으면 아무 일도 안 함 */
+    for(var i=0;i<CLS.length;i++)if(CLS[i]!==s)el.classList.remove(CLS[i]);
+    el.classList.add(s);el.dataset.season=s;el.dataset.seasonMonth=String(monthNo());
+  }
+  window.applySeasonTheme=apply;                   /* 필요하면 콘솔에서 직접 호출 가능 */
+  apply();
+  document.addEventListener('DOMContentLoaded',apply);
+  /* 원본 함수는 그대로 실행하고, 끝난 뒤 계절 클래스만 다시 맞춤 (renderAll/tbar 재실행 대응) */
+  ['renderAll','renderMain','renderSide','tbar'].forEach(function(k){
+    var f=window[k];
+    if(typeof f!=='function'||f.__seasonHook)return;
+    var w=function(){var r=f.apply(this,arguments);try{apply()}catch(e){}return r};
+    w.__seasonHook=1;window[k]=w;
+  });
+  /* 안전망: 다른 경로로 월이 바뀌어도 최대 0.5초 안에 따라감 */
+  setInterval(apply,500);
+})();
+</script>
+<!-- ===== /왼쪽 사이드바 계절별 자동 테마 ===== -->
+
 </body>
 </html>
