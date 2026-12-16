@@ -2036,7 +2036,7 @@ function graphSpec(rows,perPart,compact){
     const leads=groups.map(g=>g[0]).filter(Boolean);
     if(leads.length>1)leads.forEach((n,i)=>link(n,leads[(i+1)%leads.length],'cross'));
   }else{
-    const p=pmOf(S.algoPart);
+    const p=(PM[S.algoPart]||{c:'#94a3b8',k:S.algoPart});
     web(rows.slice(0,nPer).map(r=>addMat(r,p.c,p.k)));
   }
   return {nodes,links};
