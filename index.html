@@ -1980,5 +1980,239 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!API.url)
 </script>
 <!-- ===== /왼쪽 사이드바 계절별 자동 테마 ===== -->
 
+<!-- ===== 다빈도 자재 알고리즘 맵 v3 (촘촘한 25개 · 크기 편차 · 살아있는 모션) — </body> 바로 위에 통째로 붙여 넣기 ===== -->
+<script>
+/* v3는 파일 앞부분을 고치지 않고 '여기서 함수만 덮어쓰기'로 적용합니다(용량 절약).
+   기존 함수: rank(670) · matR(721→gf3R로 대체) · graphSpec(738) · gfSeed(763) · gfStep(833) · gfPaint(866)
+   · gfLoop(878) · gfMount(1013) · bubbleMap(1027) · algoCard(1137) · vAlgo(1248) */
+var GF3_RM=false;try{GF3_RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+
+/* 1) 사용지수: 백분위(순위) 대신 '파트 최고 자재 = 100' 비율 → 기간이 바뀌면 점수·크기가 크게 달라짐 */
+function rank(part,m,win){
+  const ms=windowMonths(m,win);const res=[];
+  const groups=part==='ALL'?PARTS.map(p=>p.k):[part];
+  groups.forEach(g=>{
+    const rows=[];
+    ITEMS.forEach(it=>{if(it.part!==g)return;let F=0,Q=0,R=0;
+      ms.forEach((x,i)=>{const o=it.m[x];if(!o)return;F+=o.n;Q+=o.out;R+=o.out*Math.pow(.8,ms.length-1-i)});
+      if(F>0||Q>0)rows.push({it,F,Q,R})});
+    if(!rows.length)return;
+    const mF=Math.max(...rows.map(r=>r.F))||1,mQ=Math.max(...rows.map(r=>r.Q))||1,mR=Math.max(...rows.map(r=>r.R))||1;
+    rows.forEach(r=>{
+      r.sF=r.F/mF;r.sQ=Math.sqrt(r.Q/mQ);r.sR=r.R/mR;
+      r.score=Math.round(100*(.4*r.sF+.35*r.sQ+.25*r.sR));res.push(r);
+    });
+  });
+  res.forEach(r=>{
+    r.ser=series12(r.it,m);
+    const a=r.ser.slice(9).reduce((x,y)=>x+y,0),b=r.ser.slice(6,9).reduce((x,y)=>x+y,0);
+    r.trend=b===0?(a>0?1:0):(a-b)/b;
+    r.runway=r.it.avg>0?r.it.stock/r.it.avg:null;
+  });
+  res.sort((a,b)=>b.score-a.score||b.Q-a.Q);
+  return res;
+}
+/* 2) 원 반지름: 16~48px, 비선형(1.55제곱) — 작은 자재는 작게, 큰 자재는 확 크게 (기존 const matR은 못 바꾸므로 새 함수) */
+function gf3R(s){return 16+32*Math.pow(Math.max(0,Math.min(100,+s||0))/100,1.55)}
+
+/* 3) 노드 수: 전체=파트당 5종(최대 25개 · 좁은 화면도 5종) · 파트 선택=20종. 연결은 고리+지름줄(5종이면 7줄) */
+function graphSpec(rows,perPart,compact){
+  const RS=compact?0.72:1;
+  const nodes=[],links=[];
+  const addMat=(r,c,part)=>{const o={type:'mat',d:r,r:Math.round(gf3R(r.score)*RS),c,part};o.links=[];nodes.push(o);return o};
+  const link=(a,b,kind)=>{links.push({s:a,t:b,kind});a.links.push(b);b.links.push(a)};
+  const web=g=>{
+    if(g.length<2)return;
+    g.forEach((n,i)=>link(n,g[(i+1)%g.length],'web'));
+    if(g.length>=4)link(g[0],g[2],'chord');
+    if(g.length>=5)link(g[0],g[3],'chord');
+    if(g.length>=7)link(g[0],g[Math.floor(g.length/2)],'chord');
+    if(g.length>=10){link(g[0],g[Math.floor(g.length/3)],'chord');link(g[0],g[Math.floor(g.length*2/3)],'chord')}
+  };
+  const nPer=perPart||5;
+  if(S.algoPart==='ALL'){
+    const groups=PARTS.map(p=>rows.filter(r=>r.it.part===p.k).slice(0,nPer).map(r=>addMat(r,p.c,p.k)));
+    groups.forEach(web);
+    const leads=groups.map(g=>g[0]).filter(Boolean);
+    if(leads.length>1)leads.forEach((n,i)=>link(n,leads[(i+1)%leads.length],'cross'));
+  }else{
+    const p=pmOf(S.algoPart);
+    web(rows.slice(0,nPer).map(r=>addMat(r,p.c,p.k)));
+  }
+  return {nodes,links};
+}
+/* 4) 초기 배치: 가운데 1무리 + 네 모서리 4무리(황금각 나선) → 빈 가운데 없이 촘촘하게 채움 */
+function gfSeed(nodes,W,H){
+  const cx=W/2,cy=H/2;
+  const groups=[],byPart=new Map();
+  nodes.forEach(n=>{const k=n.part||'-';let g=byPart.get(k);if(!g){g=[];byPart.set(k,g);groups.push(g)}g.push(n)});
+  const GN=groups.length;
+  groups.forEach((g,gi)=>{
+    let gx=cx,gy=cy;
+    if(GN>1){
+      if(gi===0){gx=cx;gy=cy}
+      else{
+        const a=-Math.PI*0.75+(gi-1)*Math.PI/2;
+        gx=cx+Math.cos(a)*W*0.29;gy=cy+Math.sin(a)*H*0.30;
+      }
+    }
+    const base=GN>1?Math.min(W*0.09,H*0.16):Math.min(W*0.30,H*0.36);
+    g.forEach((n,i)=>{
+      const a=i*2.399963+gi*0.9,rr=base*Math.sqrt((i+0.55)/g.length);
+      n.x=gx+Math.cos(a)*rr*1.18;n.y=gy+Math.sin(a)*rr;n.vx=0;n.vy=0;
+      /* 살아있는 모션: 노드마다 다른 각속도·위상·궤도 크기(결정적) */
+      n.vw=0.35+((i*37+gi*17)%13)/13*0.5;
+      n.vph=((i*2.1+gi*1.7)%6.283);
+      n.vax=2.6+((i*7+gi*5)%6)*0.55;
+      n.vay=n.vax*(0.62+((i+gi)%4)*0.13);
+      n.vdw=1;
+    });
+  });
+  nodes.forEach(n=>{n.x=Math.max(n.r+9,Math.min(W-n.r-9,n.x));n.y=Math.max(n.r+9,Math.min(H-n.r-9,n.y))});
+}
+/* 5) 물리: 반발↓·중력↑·스프링↑ → 판을 촘촘하게 압축. 겹침 해결은 '원+캐션' 사각형 상자로 정확히 + 부유 여유 5px */
+function gfSep(G){
+  const ns=G.nodes,PAD=5;
+  for(let it=0;it<14;it++){
+    for(let i=0;i<ns.length;i++){
+      const A=ns[i];if(!A.ex)continue;
+      for(let j=i+1;j<ns.length;j++){
+        const B=ns[j];if(!B.ex)continue;
+        const aw=Math.max(A.r,A.pl||A.r)+PAD,bw=Math.max(B.r,B.pl||B.r)+PAD;
+        const ah=A.r+A.pb+PAD,bh=B.r+B.pb+PAD;
+        const acy=A.y+(A.pb-A.r)/2,bcy=B.y+(B.pb-B.r)/2;
+        const ox=aw+bw-Math.abs(B.x-A.x),oy=ah/2+bh/2-Math.abs(bcy-acy);
+        if(ox<=0||oy<=0)continue;
+        const wa=A.fixed?0:(B.fixed?1:.5);
+        if(ox<oy){const s=(B.x>=A.x?1:-1)*ox;A.x-=s*wa;B.x+=s*(1-wa)}
+        else{const s=(bcy>=acy?1:-1)*oy;A.y-=s*wa;B.y+=s*(1-wa)}
+      }
+    }
+    for(const n of ns){
+      const gap=12,pl=(n.pl||(n.r+9))+gap,pr=(n.pr||(n.r+9))+gap,pt=(n.pt||(n.r+9))+gap,pb=(n.pb||(n.r+9))+gap;
+      if(n.x<pl)n.x=pl;else if(n.x>G.W-pr)n.x=G.W-pr;
+      if(n.y<pt)n.y=pt;else if(n.y>G.H-pb)n.y=G.H-pb;
+    }
+  }
+}
+function gfStep(G){
+  const a=G.alpha,ns=G.nodes,ls=G.links,W=G.W,H=G.H,cx=W/2,cy=H/2;
+  for(const n of ns){n.fx=0;n.fy=0}
+  for(let i=0;i<ns.length;i++){
+    const A=ns[i];
+    for(let j=i+1;j<ns.length;j++){
+      const B=ns[j];
+      let dx=B.x-A.x,dy=B.y-A.y,d2=dx*dx+dy*dy;
+      if(d2<0.01){dx=1;dy=0;d2=1}
+      const d=Math.sqrt(d2),ux=dx/d,uy=dy/d;
+      const f=11000*a/(d2+650);
+      A.fx-=ux*f;A.fy-=uy*f;B.fx+=ux*f;B.fy+=uy*f;
+    }
+  }
+  for(const l of ls){
+    const A=l.s,B=l.t,dx=B.x-A.x,dy=B.y-A.y;
+    const d=Math.sqrt(dx*dx+dy*dy)||0.01,ux=dx/d,uy=dy/d;
+    const f=(d-l.ideal)*0.062*a;
+    A.fx+=ux*f;A.fy+=uy*f;B.fx-=ux*f;B.fy-=uy*f;
+  }
+  for(const n of ns){
+    n.fx+=(cx-n.x)*0.0075*a;n.fy+=(cy-n.y)*0.0075*a;
+    if(n.fixed){n.vx=0;n.vy=0;continue}
+    n.vx=(n.vx+n.fx)*0.885;n.vy=(n.vy+n.fy)*0.885;
+    const sp=Math.hypot(n.vx,n.vy);if(sp>26){n.vx*=26/sp;n.vy*=26/sp}
+    n.x+=n.vx;n.y+=n.vy;
+    const gap=12,pl=(n.pl||(n.r+9))+gap,pr=(n.pr||(n.r+9))+gap,pt=(n.pt||(n.r+9))+gap,pb=(n.pb||(n.r+9))+gap;
+    if(n.x<pl){n.x=pl;n.vx=Math.abs(n.vx)*0.45}else if(n.x>W-pr){n.x=W-pr;n.vx=-Math.abs(n.vx)*0.45}
+    if(n.y<pt){n.y=pt;n.vy=Math.abs(n.vy)*0.45}else if(n.y>H-pb){n.y=H-pb;n.vy=-Math.abs(n.vy)*0.45}
+  }
+  gfSep(G);
+  G.alpha=a*0.976;if(G.alpha<0.002)G.alpha=0;
+}
+/* 6) 그리기: 물리 위치 + 살아있는 궤도(원형+불규칙) — 드래그 중인 노드는 손을 그대로 따라가고
+      놓으면 vdw가 0→1로 서서히 돌아와 다시 부드럽게 부유 */
+function gfPaint(G,now){
+  if(now==null)now=performance.now();
+  if(!G.t0)G.t0=now;
+  const t=(now-G.t0)/1000;
+  for(const n of G.nodes){
+    let dx=0,dy=0;
+    if(G.drag&&G.drag.n===n){n.vdw=0}
+    else if(!GF3_RM){
+      n.vdw=Math.min(1,(n.vdw==null?1:n.vdw)+0.035);
+      const a=t*n.vw+n.vph;
+      dx=(Math.cos(a)*n.vax+Math.sin(a*1.73+n.vph)*n.vax*0.3)*n.vdw;
+      dy=(Math.sin(a)*n.vay+Math.cos(a*0.61+n.vph*2)*n.vay*0.4)*n.vdw;
+    }
+    n._dx=dx;n._dy=dy;
+    n.el.setAttribute('transform','translate('+(n.x+dx).toFixed(1)+','+(n.y+dy).toFixed(1)+')');
+  }
+  for(const l of G.links){
+    l.el.setAttribute('x1',(l.s.x+(l.s._dx||0)).toFixed(1));l.el.setAttribute('y1',(l.s.y+(l.s._dy||0)).toFixed(1));
+    l.el.setAttribute('x2',(l.t.x+(l.t._dx||0)).toFixed(1));l.el.setAttribute('y2',(l.t.y+(l.t._dy||0)).toFixed(1));
+  }
+}
+/* 7) 루프: 물리가 멈춰도(alpha=0) 살아있는 모션은 계속. prefers-reduced-motion이면 기존처럼 정지 */
+function gfLoop(){
+  GFN.raf=0;let busy=false;const now=performance.now();
+  for(const G of GFN.list){
+    if(G.alpha>0){gfStep(G);gfPaint(G,now);busy=true}
+    else if(!GF3_RM){gfPaint(G,now);busy=true}
+  }
+  if(busy&&GFN.list.length)GFN.raf=requestAnimationFrame(gfLoop);
+}
+/* 8) 마운트: 연결선 길이를 줄여 더 촘촘하게 + 300회 미리 풀어 안정된 자리에서 바로 부유 시작 */
+function gfMount(){
+  gfStop();
+  const list=[];
+  document.querySelectorAll('svg[data-gf]').forEach(sv=>{const G=gfBuild(sv);if(G)list.push(G)});
+  GFQ.clear();GFN.list=list;
+  if(!list.length)return;
+  list.forEach(G=>{
+    G.links.forEach(l=>{l.ideal=l.s.r+l.t.r+(l.kind==='cross'?44:l.kind==='chord'?22:6)});
+    G.alpha=1;
+    for(let i=0;i<300;i++)gfStep(G);
+    G.alpha=0;G.t0=performance.now();gfPaint(G,G.t0);
+  });
+  gfWake();
+}
+/* 9) bubbleMap: 파트당 개수를 인자로 받음(좁은 화면에서도 20개 이상 보이게) */
+function bubbleMap(rows,W=720,H=500,compact,perPart){
+  if(!rows.length)return `<div class="empty" style="margin:10px 0">${L('선택한 기간에 출고 이력이 없습니다.','No outbound history in the selected period.')}</div>`;
+  const key='g'+(++GFSEQ);
+  GFQ.set(key,{W,H,compact:!!compact,spec:graphSpec(rows,perPart||5,!!compact)});
+  return `<svg class="gfsvg" data-gf="${key}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L('다빈도 자재 사용 관계 그래프','Frequent-use material network graph'))}"></svg>`
+    +`<div class="gf-tip" aria-hidden="true"></div>`;
+}
+/* 10) algoCard: 전체=파트당 5(최대 25개) · 파트=20(좁은 화면 16) · 개요 카드=3(좁은 화면 2) */
+function algoCard(compact){
+  const rows=rank(S.algoPart,S.month,S.win);
+  const nar=window.innerWidth<760,comp=!!compact||nar;
+  const per=S.algoPart==='ALL'?(compact?(nar?2:3):5):(compact?(nar?10:12):(nar?16:20));
+  let bub=rows;
+  if(S.algoPart==='ALL'){bub=[];PARTS.forEach(p=>bub.push(...rows.filter(r=>r.it.part===p.k).slice(0,per)))}else bub=rows.slice(0,per);
+  const wl={1:'선택월',3:'최근 3개월',6:'최근 6개월',12:'최근 12개월'};
+  const W=comp?(nar?360:440):720,H=comp?(nar?470:420):540;
+  return `<div class="card"><div class="hd"><div><h3>다빈도 자재 알고리즘 맵</h3><small>${L('사용지수 = 빈도 40% + 수량 35% + 최근성 25% (파트 최고 대비 비율) · 원이 클수록 자주 쓰는 자재','Usage index = freq 40% + qty 35% + recency 25% (vs part max) · larger circle = more used')}</small></div>
+  <select class="sel sm" data-act="win">${[1,3,6,12].map(w=>`<option value="${w}" ${S.win===w?'selected':''}>${wl[w]}</option>`).join('')}</select></div>
+  ${partTabs(S.algoPart,'algoPart')}
+  <div class="bubble-wrap">${bubbleMap(bub,W,H,comp,per)}</div>
+  <div class="legend">${PARTS.map(p=>`<span><i style="background:${p.c}"></i>${p.ko}</span>`).join('')}<span style="margin-left:auto">${mLabel(S.month)} 기준 · ${wl[S.win]} · ${L('원을 드래그해 옮길 수 있습니다 · 클릭하면 사용처 상세','Drag a bubble to move it · click for usage details')}</span><button class="btn gf-reset" data-act="graphReset" title="${esc(L('노드 위치를 처음 배치로 되돌리고 다시 폅니다','Reset node positions and re-run the layout'))}">⟲ ${esc(L('재배치','Re-layout'))}</button></div>
+  <div style="margin-top:14px"><div class="hd" style="margin-bottom:6px"><h3 style="font-size:13.5px">사용지수 TOP 10</h3>${compact?`<a href="#" data-act="view" data-v="algo" style="font-size:11.5px;color:var(--blue);text-decoration:none">전체 분석 ›</a>`:''}</div>${rankList(rows,10)}</div></div>`;
+}
+/* 11) 알고리즘 설명 문구만 교체(백분위 → 최고 대비 비율) */
+(function(){
+  const old=vAlgo;
+  window.vAlgo=function(){
+    let h=old.apply(this,arguments);
+    const a='항목별 값은 같은 파트 안에서 <b>백분위</b>로 환산해 개·m·롤 등 단위 차이를 없앴습니다.';
+    const b=L('항목별 값은 같은 파트의 최고 자재를 100으로 보고 비율로 환산합니다(출고 수량은 <b>제곱근</b> 비율로 완만하게, 건수·최근성은 비율 그대로). <b>기간(3/6/12개월)</b>을 바꾸면 그 기간의 실제 출고 건수·수량으로 다시 계산되어 원 크기와 순위가 달라집니다.','Each metric is scaled against the top item in its part (100): quantity uses a <b>square-root</b> ratio, count and recency are direct ratios. Changing the <b>period (3/6/12 months)</b> recalculates from that period’s actual outbound count and quantity, so bubble sizes and ranking change.');
+    return h.replace(a,b);
+  };
+})();
+/* 적용: 이미 그려진 화면을 새 함수로 다시 그림 */
+renderAll();
+</script>
+<!-- ===== /다빈도 자재 알고리즘 맵 v3 ===== -->
+
 </body>
 </html>
