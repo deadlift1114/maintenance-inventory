@@ -66,7 +66,7 @@ svg{display:block}
 .hero .part-hit:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
 .hero .part-hit.on{box-shadow:inset 0 0 0 3px rgba(23,47,85,.42)}
 .hero .part-hit:focus-visible{outline:3px solid #172f55;outline-offset:2px}
-.hero .live-count{position:absolute;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font-weight:800;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;font-size:8px;font-size:1.05cqi}
+.hero .live-svg{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
 .hero .fx{position:absolute;inset:0;z-index:2;background:var(--heroimg) 0 0/100% 100% no-repeat;pointer-events:none;will-change:transform}
 .hero .fx-flag-i1{clip-path:inset(3.4% 47.7% 88% 46.15%);transform-origin:46.15% 50%;animation:flagWaveA 5.4s ease-in-out infinite}
 .hero .fx-flag-i2{clip-path:inset(3.4% 47.7% 88% 49.25%);transform-origin:49.25% 50%;animation:flagWaveB 5.4s ease-in-out infinite;animation-delay:-1.2s}
@@ -102,7 +102,7 @@ svg{display:block}
 @keyframes cloudDrift{to{transform:translateX(120vw)}}
 @keyframes rainFall{to{background-position:0 64px}}
 @media(prefers-reduced-motion:reduce){.hero .fx,.hero .fx-eye,.hero .steam,.hero .weather-symbol,.hero .weather-layer:before,.hero .weather-layer:after{animation:none!important}}
-@media(max-width:700px){.hero .tx{padding:8px 12px}.hero h2{font-size:16px}.hero p{font-size:11px}.hero .tip{font-size:10px}.hero .live-count{font-size:1.1cqi}}
+@media(max-width:700px){.hero .tx{padding:8px 12px}.hero h2{font-size:16px}.hero p{font-size:11px}.hero .tip{font-size:10px}}
 .hero h2{font-size:20px;letter-spacing:-.4px}
 .hero p{font-size:12.5px;color:#4b5b72;margin-top:5px}
 .hero p b{font-weight:700}
@@ -1142,11 +1142,16 @@ function hero(){
   const st=monthStats(S.month,S.part);const low=ITEMS.filter(i=>inPart(i,S.part)&&i.low).length;
   const n=ITEMS.filter(i=>inPart(i,S.part)).length;
   const head=low>0?`기준재고 미달 <span style="color:#d6452c">${low}종</span> 점검이 필요합니다`:'오늘도 안전한 정비, 자재는 충분합니다';
-  const parts=HERO_PARTS.map(e=>{
-    const p=PM[e.k],o=Number(monthStats(S.month,e.k).outN||0),h=e.hit,b=e.band;
-    return `<button class="part-hit hit-${e.cls} ${S.part===e.k?'on':''}" data-act="part" data-v="${esc(e.k)}" aria-label="${esc(p.ko)} 파트 선택" title="${esc(p.ko)} 파트 보기" style="left:${h[0]}%;top:${h[1]}%;width:${h[2]}%;height:${h[3]}%"></button>`
-      +`<span class="live-count lc-${e.cls}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%;color:${e.ink}">출고 ${o.toLocaleString('ko-KR')}건</span>`;
+  const hits=HERO_PARTS.map(e=>{
+    const p=PM[e.k],h=e.hit;
+    return `<button class="part-hit hit-${e.cls} ${S.part===e.k?'on':''}" data-act="part" data-v="${esc(e.k)}" aria-label="${esc(p.ko)} 파트 선택" title="${esc(p.ko)} 파트 보기" style="left:${h[0]}%;top:${h[1]}%;width:${h[2]}%;height:${h[3]}%"></button>`;
   }).join('');
+  const liveTexts=HERO_PARTS.map(e=>{
+    const o=Number(monthStats(S.month,e.k).outN||0),b=e.band;
+    const cx=((b[0]+b[2]/2)*16.72).toFixed(1),cy=((b[1]+b[3]/2)*9.41).toFixed(1);
+    return `<text x="${cx}" y="${cy}" fill="${e.ink}" font-size="17.5" font-weight="800" text-anchor="middle" dominant-baseline="central">출고 ${o.toLocaleString('ko-KR')}건</text>`;
+  }).join('');
+  const parts=`${hits}<svg class="live-svg" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">${liveTexts}</svg>`;
   return `<div class="hero"><div class="stage">
     <div class="scene-img" role="img" aria-label="한화 캠프 비스마야 정수장 자재 입출고 현장 그림"></div>
     <div class="fx fx-flag-i1" aria-hidden="true"></div><div class="fx fx-flag-i2" aria-hidden="true"></div>
