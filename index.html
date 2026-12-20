@@ -438,6 +438,27 @@ html[lang=en] .sheet table.sign th.sg-l{letter-spacing:0;font-size:11.5px}
 .gf-tip.on{opacity:1}
 .gf-tip b{font-size:12px;font-weight:700}
 .gf-tip .tt-m{color:#a9bad0;font-size:11px}
+
+/* ===== 비로그인 공개 포털 화면 ===== */
+body.guest{display:block;min-height:100vh;background:#f3f6fb}
+body.guest .sidebar{display:none!important}
+body.guest .main{width:100%;max-width:none;padding:18px clamp(12px,2.2vw,34px) 28px;margin:0}
+body.guest .hero{width:100%;max-width:none}
+body.guest .hero .tx{display:none!important}
+body.guest .tb-search{display:none!important}
+body.guest .tb-sub{display:none!important}
+body.guest .tb-s{display:none!important}
+body.guest .tb-l{flex:1 1 280px}
+body.guest .tb-r{flex:0 1 auto}
+body.guest .tb-r .top-r{justify-content:flex-end}
+body.guest .tbar{margin-bottom:14px}
+body.guest .stage{width:100%}
+@media(max-width:900px){
+  body.guest .main{padding:10px 10px 20px}
+  body.guest .tb-r{width:auto}
+  body.guest .tb-mid{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -614,14 +635,14 @@ async function adminLogin(){
       else if(h!==await sha(pw)&&h!==await sha(pw.trim())){btn.disabled=false;failAdd(false);return err('비밀번호가 올바르지 않습니다.')}else failAdd(true)
     }
     ADM={on:true,name,pw:API.url?pw:'',exp:Date.now()+ADM_TTL};admSave();API.user=name;saveApiCfg();
-    closeAll();renderAll();toast(`관리자 ${name} 님으로 로그인했습니다. (60분간 유지)`);
+    closeAll();document.body.classList.remove('guest');S.view='overview';S.part='ALL';S.algoPart='ALL';S.stPart='ALL';history.replaceState(navState(),'','#overview');renderAll();toast(`관리자 ${name} 님으로 로그인했습니다. (60분간 유지)`);
   }catch(e){btn.disabled=false;let m=String(e.message||e);
     if(/알 수 없는 요청/.test(m))m='서버(Code.gs)가 아직 새 버전으로 배포되지 않았습니다. Apps Script에서 [배포 → 배포 관리 → 수정 → 새 버전]을 해 주세요.';
     else if(/관리자 인증 실패/.test(m))m='관리자 비밀번호가 시트의 스크립트 속성 ADMIN_KEY 와 다릅니다. (구글 시트 연결 중에는 처음 정한 로컬 비밀번호가 아니라 ADMIN_KEY 를 입력해야 합니다)';
     else if(/Failed to fetch|NetworkError/.test(m))m='구글 시트 서버에 연결하지 못했습니다. 인터넷과 웹 앱 URL을 확인하세요.';
     err(m)}
 }
-function adminLogout(){ADM={on:false,name:'',pw:'',exp:0};admSave();closeAll();renderAll();toast('관리자 모드를 종료했습니다.')}
+function adminLogout(){ADM={on:false,name:'',pw:'',exp:0};admSave();closeAll();S.view='overview';S.part='ALL';S.algoPart='ALL';S.stPart='ALL';history.replaceState(navState(),'','#overview');renderAll();applyAccessMode();toast('관리자 모드를 종료했습니다.')}
 function admChip(){return isAdmin()?`<button class="btn" data-act="adminOut" title="클릭하면 관리자 모드 종료"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>관리자 ${esc(ADM.name)} · 로그아웃</button>`:''}
 function entryBtn(){return isAdmin()?`<button class="btn pri" data-act="entry"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>입·출고 등록</button>`:`<button class="btn pri" data-act="adminIn"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>관리자 로그인</button>`}
 
@@ -1697,19 +1718,21 @@ function pushOv(){if(history.state&&history.state.ov)return;history.pushState(na
 window.addEventListener('popstate',e=>{
   const st=e.state;closeDom();
   if(!st||st.ov)return;               // 팝업을 닫는 뒤로 가기: 화면은 그대로
+  if(!isAdmin()){S.view='overview';S.part='ALL';S.algoPart='ALL';S.stPart='ALL';history.replaceState(navState(),'','#overview');renderAll();return;}
   if(VIEW_IDS.includes(st.v)&&(st.v!==S.view||st.p!==S.part)){
     S.view=st.v;S.part=st.p;S.algoPart=st.p;S.stPart=st.p;renderAll();window.scrollTo(0,0)}
 });
 (function initNav(){ // 첫 진입: 메인 화면을 바닥 기록으로 깔고 그 위에 현재 화면을 쌓음
   const m=location.hash.replace(/^#/,'').split('/');const v=m[0];
-  const target=VIEW_IDS.includes(v)?v:'overview';
+  const target=isAdmin()&&VIEW_IDS.includes(v)?v:'overview';
   let p='ALL';if(m[1]){try{const d=decodeURIComponent(m[1]);if(PM[d])p=d}catch(e){}}
   S.view='overview';S.part='ALL';S.algoPart='ALL';S.stPart='ALL';
   history.replaceState(navState(),'','#overview');
   if(target!=='overview'||p!=='ALL'){S.view=target;S.part=p;S.algoPart=p;S.stPart=p;history.pushState(navState(),'',navHash())}
 })();
 function renderMain(){
-  const v={overview:vOverview,report:vReport,algo:vAlgo,stock:vStock,buy:vBuy,logs:vLogs,data:vData}[S.view];
+  if(!isAdmin()) S.view='overview';
+  const v=isAdmin()?({overview:vOverview,report:vReport,algo:vAlgo,stock:vStock,buy:vBuy,logs:vLogs,data:vData}[S.view]):()=>hero();
   gfStop();
   const y=window.scrollY;$('#main').innerHTML=tbar()+v();window.scrollTo(0,y);attachHero();gfMount();
   const qi=$('#q');if(qi)qi.addEventListener('input',e=>{S.q=e.target.value;S.stLimit=400;const pos=e.target.selectionStart;renderMain();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)});
@@ -1718,7 +1741,8 @@ function renderMain(){
   const ci=$('#csvIn');if(ci)ci.addEventListener('change',e=>{if(e.target.files[0])importItems(e.target.files[0]);e.target.value=''});
   const bi=$('#bkIn');if(bi)bi.addEventListener('change',e=>{const f=e.target.files[0];if(!f||!isAdmin())return;const r=new FileReader();r.onload=x=>{try{const o=JSON.parse(x.target.result);OV={logs:o.logs||[],edits:o.edits||{},newItems:o.newItems||[],del:o.del||[],prices:o.prices||{}};saveOv();build();renderAll();toast('백업을 복원했습니다.')}catch(err){toast('복원 실패: 파일 형식 오류')}};r.readAsText(f);e.target.value=''});
 }
-function renderAll(){renderSide();renderMain()}
+function applyAccessMode(){document.body.classList.toggle('guest',!isAdmin());}
+function renderAll(){applyAccessMode();renderSide();renderMain()}
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='adPw'||e.target.id==='adPw2'||e.target.id==='adName')){e.preventDefault();adminLogin()}});
 document.addEventListener('click',e=>{
@@ -1727,6 +1751,10 @@ document.addEventListener('click',e=>{
   if(!t)return;
   const a=t.dataset.act,v=t.dataset.v;
   if(t.tagName==='A')e.preventDefault();
+  if(!isAdmin() && ['view','part','algoPart','lowPg','poPart','poSel','poAll','poCsv','poPrint','stPart','stFilter','stLimit','lgPart','lgType','lgMonth','lgLimit','item','entry','entryItem','entryItemIn','adminPw','apiSave','apiOff','csvIn','bkOut','bkIn','reset','pubOut','delLog','win','rptMode','lang'].includes(a)){
+    if(a==='lang'){ /* language switch remains available on the public header */ }
+    else { toast('관리자 로그인이 필요합니다.'); openLogin(); return; }
+  }
   switch(a){
     case 'view':closeDom();S.view=v;pushNav();renderAll();window.scrollTo(0,0);break;
     case 'part':S.part=v;S.lowPg=1;S.algoPart=v;S.stPart=v;if(S.view==='data')S.view='overview';pushNav();renderAll();break;
