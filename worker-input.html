@@ -83,6 +83,14 @@ textarea.field{height:auto;min-height:76px;padding:12px 13px;resize:vertical;lin
 .two .field{margin-top:10px}
 @media(max-width:400px){.two{grid-template-columns:1fr}}
 
+/* location 4 steps */
+.flab{display:block;font-size:13px;font-weight:800;color:var(--ink);margin-top:11px;line-height:1.35}
+.flab span{font-size:12px;font-weight:600;color:var(--muted)}
+.flab + .field,.loc2 .field{margin-top:5px}
+.loc2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.loc2 .flab{margin-top:0}
+@media(max-width:400px){.loc2{grid-template-columns:1fr}}
+
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{min-height:46px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:700}
@@ -190,12 +198,25 @@ textarea.field{height:auto;min-height:76px;padding:12px 13px;resize:vertical;lin
     </div>
   </section>
 
-  <!-- 4. location -->
+  <!-- 4. location — same 4 steps as the main entry form (Zone / Building Name / Building No. / Room No.) -->
   <section class="card">
     <div class="lab"><span class="n">4</span><span>Location</span><span class="bn">জায়গা</span></div>
     <div class="hint">Where it is used or stored. · <b>কোথায় ব্যবহার বা জমা হচ্ছে।</b></div>
-    <select class="field" id="locSel" aria-label="Location"></select>
-    <input class="field" id="locOther" type="text" placeholder="Other place · অন্য জায়গা" aria-label="Other location" style="display:none" />
+    <label class="flab" for="locSel">Zone · <span>জোন</span></label>
+    <select class="field" id="locSel" aria-label="Zone"></select>
+    <input class="field" id="locOther" type="text" placeholder="Other zone · অন্য জোন" aria-label="Other zone" style="display:none" />
+    <label class="flab" for="bldgName">Building Name · <span>বিল্ডিং নাম</span></label>
+    <input class="field" id="bldgName" type="text" placeholder="e.g. HM, Canteen · যেমন HM, Canteen" aria-label="Building name" autocomplete="off" />
+    <div class="loc2">
+      <div>
+        <label class="flab" for="bldgNo">Building No. · <span>বিল্ডিং নং</span></label>
+        <input class="field" id="bldgNo" type="text" placeholder="e.g. 30, 20 · যেমন 30, 20" aria-label="Building number" autocomplete="off" />
+      </div>
+      <div>
+        <label class="flab" for="roomNo">Room No. · <span>রুম নং</span></label>
+        <input class="field" id="roomNo" type="text" placeholder="e.g. 19, Toilet · যেমন 19, Toilet" aria-label="Room number" autocomplete="off" />
+      </div>
+    </div>
   </section>
 
   <!-- 5. worker -->
@@ -415,7 +436,12 @@ function clearErr(){ $('#err').classList.remove('on'); $('#errT').textContent = 
 function payload(){
   var manual = $('#manual').value.trim();
   var it = ST.pick;
-  var loc = $('#locSel').value === 'Other' ? $('#locOther').value.trim() : $('#locSel').value;
+  var zone = $('#locSel').value === 'Other' ? $('#locOther').value.trim() : $('#locSel').value;
+  var bldgName = $('#bldgName').value.trim();
+  var bldgNo = $('#bldgNo').value.trim();
+  var roomNo = $('#roomNo').value.trim();
+  /* 기존 호환: location 에는 4개 값을 합친 문자열을 함께 보냅니다. */
+  var loc = [zone, bldgName, bldgNo, roomNo].filter(Boolean).join(' / ');
   var qty = Number(String($('#qty').value).replace(/[^\d.\-]/g, ''));
   var note = $('#note').value.trim();
   var unit = $('#unit').value.trim();
@@ -428,6 +454,10 @@ function payload(){
     size: it ? it.size : '',
     type: ST.type,
     qty: qty,
+    zone: zone,
+    bldg_name: bldgName,
+    bldg_no: bldgNo,
+    room_no: roomNo,
     location: loc,
     worker: ($('#worker').value || '').trim(),
     note: note,
@@ -441,7 +471,7 @@ function validate(){
   if (!(p.qty > 0)) { showErr('Quantity must be 1 or more · পরিমাণ ১ বা তার বেশি', 'Check the quantity. · পরিমাণ ঠিক করুন।'); focusErr('#qty'); return null }
   if (p.qty > 100000) { showErr('Quantity is too large · পরিমাণ অনেক বেশি', 'Please check the number. · সংখ্যাটি দেখুন।'); focusErr('#qty'); return null }
   if (!p.worker || p.worker.length < 2) { showErr('Enter your name · আপনার নাম লিখুন', 'Tap your name or type it. · নামে চাপ দিন বা লিখুন।'); focusErr('#worker'); return null }
-  if (!p.location) { showErr('Choose a location · জায়গা বেছে নিন', 'Pick the place of use. · ব্যবহারের জায়গা বেছে নিন।'); focusErr('#locSel'); return null }
+  if (!p.zone) { showErr('Choose a zone · জোন বেছে নিন', 'Pick the zone, or type it when you choose Other. · জোন বেছে নিন, Other হলে লিখুন।'); focusErr('#locSel'); return null }
   return p;
 }
 function focusErr(sel){
@@ -473,14 +503,17 @@ async function send(){
 }
 function showReceipt(j, p){
   var rows = [
-    ['Material · মালামাল', p.item_name + (p.size ? ' · ' + p.size : '')],
+    ['Material · মালামাল', esc(p.item_name) + (p.size ? ' · ' + esc(p.size) : '')],
     ['Type · ধরন', p.type === 'IN' ? 'IN · জমা' : 'OUT · খরচ'],
-    ['Quantity · পরিমাণ', (p.qty + ' ' + (p.unit || '')).trim()],
-    ['Location · জায়গা', p.location],
-    ['Name · নাম', p.worker],
-    ['Date · তারিখ', p.date]
+    ['Quantity · পরিমাণ', esc((p.qty + ' ' + (p.unit || '')).trim())],
+    ['Zone · জোন', esc(p.zone || '')]
   ];
-  if (p.note) rows.push(['Note · মন্তব্য', p.note]);
+  if (p.bldg_name) rows.push(['Building Name · বিল্ডিং নাম', esc(p.bldg_name)]);
+  if (p.bldg_no) rows.push(['Building No. · বিল্ডিং নং', esc(p.bldg_no)]);
+  if (p.room_no) rows.push(['Room No. · রুম নং', esc(p.room_no)]);
+  rows.push(['Name · নাম', esc(p.worker)]);
+  rows.push(['Date · তারিখ', esc(p.date)]);
+  if (p.note) rows.push(['Note · মন্তব্য', esc(p.note)]);
   rows.push(['Request no. · নম্বর', '<span class="pid">' + esc(j.pending_id || '-') + '</span>']);
   $('#sumBox').innerHTML = rows.map(function(r){ return '<div class="r"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>' }).join('');
   var matched = j.matched !== false;
@@ -501,6 +534,7 @@ function resetForm(){
   $('#unit').value = 'pcs';
   $('#date').value = baghdadToday();
   $('#locSel').value = 'HENC'; $('#locOther').value = ''; $('#locOther').style.display = 'none';
+  $('#bldgName').value = ''; $('#bldgNo').value = ''; $('#roomNo').value = '';
   clearErr();
   document.querySelectorAll('.wrap > section').forEach(function(s){ s.style.display = '' });
   document.querySelectorAll('.wrap > .note').forEach(function(s){ s.style.display = '' });

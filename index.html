@@ -1468,7 +1468,7 @@ function logsFiltered(){
 function vLogs(){
   const all=logsFiltered(),list=all.slice(0,S.lgLimit);
   return `<div class="card"><div class="filters"><input class="inp" id="lgq" placeholder="품명 · 코드 · 장소 · 비고 검색" value="${esc(S.lgQ)}" style="min-width:260px"><select class="sel sm" data-act="lgMonth"><option value="ALL">전체 기간</option>${MONTHS.map(m=>`<option value="${m}" ${S.lgMonth===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select><select class="sel sm" data-act="lgType"><option value="ALL">입·출고 전체</option><option value="OUT" ${S.lgType==='OUT'?'selected':''}>출고</option><option value="IN" ${S.lgType==='IN'?'selected':''}>입고</option></select><button class="btn" data-act="csvLogs">CSV 내보내기</button><small style="color:var(--muted)">${all.length.toLocaleString()}건</small></div>
-  <div class="tw"><table><thead><tr><th>Date</th><th>구분</th><th>파트</th><th>CODE</th><th>Item</th><th class="n">수량</th><th>ZONE</th><th>BUILDING NAME</th><th>NO</th><th>ROOM</th><th>Remarks</th><th></th></tr></thead><tbody>${list.map(l=>{const p=PM[l.it.part];return `<tr><td style="white-space:nowrap">${l.date}</td><td><span class="badge ${l.in>0?'b-in':'b-out'}">${l.in>0?'입고':'출고'}</span></td><td><span style="color:${p.c};font-weight:700">${p.ko}</span></td><td style="color:var(--muted)">${esc(l.it.code)}</td><td class="click" data-act="item" data-id="${l.it.id}" style="cursor:pointer"><b style="font-weight:600">${esc(l.it.item)}</b> <small style="color:var(--muted)">${esc(l.it.size)}</small></td><td class="n"><b>${l.in>0?'+'+fmt(l.in):'-'+fmt(l.out)}</b></td><td>${esc(l.zone)||'-'}</td><td>${esc(l.bn)||'-'}</td><td>${esc(l.bno)||'-'}</td><td>${esc(l.room)||'-'}</td><td>${esc(l.rm)||''}</td><td>${l.mine&&isAdmin()?`<button class="x" style="width:26px;height:26px;font-size:15px" title="삭제" data-act="delLog" data-id="${l.id}">✕</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="12" style="text-align:center;padding:20px;color:var(--muted)">이력이 없습니다.</td></tr>'}</tbody></table></div>
+  <div class="tw"><table><thead><tr><th>Date</th><th>구분</th><th>파트</th><th>CODE</th><th>Item</th><th class="n">수량</th><th>ZONE</th><th>BUILDING NAME</th><th>NO</th><th>ROOM</th><th>Remarks</th><th></th></tr></thead><tbody>${list.map(l=>{const p=PM[l.it.part];return `<tr><td style="white-space:nowrap">${l.date}</td><td><span class="badge ${l.in>0?'b-in':'b-out'}">${l.in>0?'입고':'출고'}</span></td><td><span style="color:${p.c};font-weight:700">${p.ko}</span></td><td style="color:var(--muted)">${esc(l.it.code)}</td><td class="click" data-act="item" data-id="${l.it.id}" style="cursor:pointer"><b style="font-weight:600">${esc(l.it.item)}</b> <small style="color:var(--muted)">${esc(l.it.size)}</small></td><td class="n"><b>${l.in>0?'+'+fmt(l.in):'-'+fmt(l.out)}</b></td><td>${esc(l.zone)||'-'}</td><td>${esc(l.bn)||'-'}</td><td>${esc(l.bno)||'-'}</td><td>${esc(l.room)||'-'}</td><td>${esc(l.rm)||''}</td><td style="white-space:nowrap">${l.mine&&isAdmin()?`<span style="display:inline-flex;align-items:center;gap:3px"><button class="btn sm" style="padding:3px 8px;font-size:11.5px" title="이력 수정" data-act="editLog" data-id="${l.id}">수정</button><button class="x" style="width:26px;height:26px;font-size:15px" title="삭제" data-act="delLog" data-id="${l.id}">✕</button></span>`:''}</td></tr>`}).join('')||'<tr><td colspan="12" style="text-align:center;padding:20px;color:var(--muted)">이력이 없습니다.</td></tr>'}</tbody></table></div>
   ${all.length>S.lgLimit?`<div style="text-align:center;margin-top:10px"><button class="btn" data-act="more">더 보기 (+${Math.min(150,all.length-S.lgLimit)})</button></div>`:''}</div>`;
 }
 
@@ -1590,6 +1590,7 @@ function openItem(id){
 
 /* ================== 입·출고 등록 드로어 ================== */
 const E={type:'OUT',part:'ALL',q:'',id:null};
+let EDIT_ID=null;
 function entryOpts(){
   const q=E.q.trim().toLowerCase();
   let l=ITEMS.filter(i=>(E.part==='ALL'||i.part===E.part)&&(!q||(i.item+' '+i.code+' '+i.size).toLowerCase().includes(q)));
@@ -1664,6 +1665,93 @@ async function delLog(id){
       build();renderAll();toast('삭제하고 재고를 되돌렸습니다.')}catch(e){toast('삭제 실패: '+(e.message||e))}
     return}
   OV.logs=OV.logs.filter(l=>String(l.id)!==String(id));if(PUB.logs.some(l=>String(l.id)===String(id))){OV.del=OV.del||[];OV.del.push(String(id))}saveOv();build();renderAll();toast('삭제했습니다.');
+}
+
+/* ================== 입·출고 이력 수정 ================== */
+function openEditLog(id){
+  if(!isAdmin())return needAdmin();
+  const l=LOGS.find(x=>String(x.id)===String(id));
+  if(!l)return toast('이력을 찾을 수 없습니다.');
+  const it=l.it,p=PM[it.part],isIn=l.in>0,qty=isIn?l.in:l.out;
+  EDIT_ID=l.id;
+  $('#drawer').classList.remove('on');
+  const curSel=(l.cur||'USD');
+  $('#modal').innerHTML=`<header><div><h3>입·출고 이력 수정</h3><div class="tags"><span class="badge" style="background:${p.c}22;color:${p.c}">${p.ko}</span><span class="badge b-mute">CODE ${esc(it.code)||'-'}</span><span class="badge b-mute">현재고 ${fmt(it.stock)}</span></div></div><button class="x" data-act="close">×</button></header>
+  <div class="bd">
+    <div class="picked"><b>${esc(it.item)}</b> ${esc(it.size)}<br><span style="color:var(--muted)">${esc(p.ko)} · ${esc(it.part)} · 현재고 <b style="color:var(--text)">${fmt(it.stock)}</b></span></div>
+    <div class="g2">
+      <div class="fg"><label>일자 (Date)</label><input class="inp" type="date" id="lgDate" value="${esc(l.date)}"></div>
+      <div class="fg"><label>구분 (IN / OUT)</label><select class="sel" id="lgType"><option value="IN" ${isIn?'selected':''}>입고 (In +)</option><option value="OUT" ${isIn?'':'selected'}>출고 (Out −)</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>수량 (Qty)</label><input class="inp" type="number" id="lgQty" min="1" step="any" value="${qty}"></div>
+      <div class="fg"><label>단가 (Unit price)</label><input class="inp" type="number" id="lgPrice" min="0" step="any" value="${l.price!=null?l.price:''}" placeholder="비워 두면 미집계(-)"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>통화 (Currency)</label><select class="sel" id="lgCur"><option value="USD" ${curSel==='USD'?'selected':''}>USD ($)</option><option value="IQD" ${curSel==='IQD'?'selected':''}>IQD</option></select></div>
+      <div class="fg"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>ZONE</label><input class="inp" id="lgZone" list="dlZone" value="${esc(l.zone)}" placeholder="예: HENC, Junior"></div>
+      <div class="fg"><label>BUILDING NAME</label><input class="inp" id="lgBn" list="dlBn" value="${esc(l.bn)}" placeholder="예: HM, Canteen"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>BUILDING NO</label><input class="inp" id="lgBno" value="${esc(l.bno)}" placeholder="예: 30"></div>
+      <div class="fg"><label>ROOM NO</label><input class="inp" id="lgRoom" value="${esc(l.room)}" placeholder="예: 19, Toilet"></div>
+    </div>
+    <div class="fg"><label>Remarks (비고 / 담당자)</label><input class="inp" id="lgRm" value="${esc(l.rm)}" placeholder="예: 교체 / 12월03일 입고"></div>
+    <datalist id="dlZone">${uniq(x=>x.zone).map(z=>`<option value="${esc(z)}">`).join('')}</datalist><datalist id="dlBn">${uniq(x=>x.bn).map(z=>`<option value="${esc(z)}">`).join('')}</datalist>
+    <div id="lgPreview" style="font-size:12.5px;color:var(--muted);margin:2px 0 6px"></div>
+    <p class="note" style="margin:0 0 8px">수정하면 기존 구분·수량을 되돌린 뒤 새 값만큼 현재고가 즉시 보정됩니다.${MODE==='api'?' (입력자: '+esc(ADM.name||'')+')':''}</p>
+    <div class="err" id="lgErr"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="close">취소</button><button class="btn pri" data-act="lgSave" style="min-width:150px;justify-content:center">수정 저장</button></div>
+  </div>`;
+  $('#modal').classList.add('on');$('#veil').classList.add('on');pushOv();
+  const prev=()=>{const el=$('#lgPreview');if(!el)return;const qv=parseFloat($('#lgQty').value)||0;const ty=$('#lgType').value;const base=isIn?it.stock-qty:it.stock+qty;const nxt=ty==='IN'?base+qv:base-qv;el.innerHTML=`반영 후 재고: <b style="color:${nxt<0?'var(--red)':'var(--text)'}">${fmt(nxt)}</b>`;};
+  ['lgQty','lgType'].forEach(id=>{const el=$('#'+id);if(el){el.addEventListener('input',prev);el.addEventListener('change',prev)}});
+  prev();
+}
+async function saveEditLog(){
+  if(!isAdmin()){closeAll();return needAdmin()}
+  const l=LOGS.find(x=>String(x.id)===String(EDIT_ID));
+  const err=m=>{const e=$('#lgErr');if(e)e.textContent=m};
+  if(!l){err('이력을 찾을 수 없습니다.');return}
+  const it=l.it,date=$('#lgDate').value,type=$('#lgType').value,qty=parseFloat($('#lgQty').value);
+  const zone=$('#lgZone').value.trim(),bn=$('#lgBn').value.trim(),bno=$('#lgBno').value.trim(),room=$('#lgRoom').value.trim(),rm=$('#lgRm').value.trim();
+  const pv=$('#lgPrice').value.trim();let price=null;
+  if(pv!==''){price=parseFloat(pv);if(!(price>=0))return err('단가는 0 이상의 숫자여야 합니다.')}
+  const cur=$('#lgCur').value;
+  if(!date)return err('일자를 입력하세요.');
+  if(!(qty>0))return err('수량은 1 이상이어야 합니다.');
+  const oldIn=l.in>0,oldQty=oldIn?l.in:l.out;
+  const baseStock=oldIn?it.stock-oldQty:it.stock+oldQty;
+  const newStock=type==='IN'?baseStock+qty:baseStock-qty;
+  if(type==='OUT'&&newStock<0)return err(`재고가 부족합니다. (반영 후 ${fmt(newStock)})`);
+  if(API.url&&!writable())return err('구글 시트에 연결되지 않아 수정할 수 없습니다. 상단 ↻ 버튼으로 다시 연결해 주세요.');
+  const effCur=price==null?'':(CURS.includes(cur)?cur:'USD');
+  if(MODE==='api'){
+    const btn=document.querySelector('[data-act="lgSave"]');if(btn){btn.disabled=true;btn.textContent='저장 중…'}err('');
+    try{
+      const r=await apiPost('editLog',{id:l.id,date,type,qty,zone,bldg_name:bn,bldg_no:bno,room_no:room,remarks:rm,unit_price:price==null?'':price,currency:effCur});
+      const row=DATA.logs.find(x=>String(x[9])===String(l.id));
+      if(row){
+        row[1]=date;row[2]=type==='IN'?qty:0;row[3]=type==='OUT'?qty:0;row[4]=zone;row[5]=bn;row[6]=bno;row[7]=room;
+        row[8]=r.remarks!==undefined?r.remarks:rm;
+        const lp=r.unit_price!==undefined?(r.unit_price===''||r.unit_price==null?null:+r.unit_price):price;
+        const lc=lp==null?'':((r.currency||effCur)||'USD');
+        row[10]=lp;row[11]=lc;
+        if(r.stock!=null)DATA.items[row[0]][4]=r.stock;
+      }
+      SYNC.at=Date.now();build();renderAll();closeAll();
+      toast(`이력을 수정했습니다. · ${it.item} 재고 ${fmt(r.stock!=null?r.stock:newStock)}`);
+    }catch(e){if(btn){btn.disabled=false;btn.textContent='수정 저장'}err('수정 실패: '+(e.message||e))}
+    return;
+  }
+  const ol=(OV.logs||[]).find(x=>String(x.id)===String(l.id));
+  if(ol){Object.assign(ol,{date,type,qty,zone,bn,bno,room,rm,price:price==null?null:price,cur:effCur});saveOv();build();renderAll();closeAll();toast('이력을 수정했습니다.');return}
+  const pl=(PUB.logs||[]).find(x=>String(x.id)===String(l.id));
+  if(pl){OV.del=OV.del||[];OV.del.push(String(l.id));(OV.logs=OV.logs||[]).push({id:Date.now(),key:it.key,date,type,qty,zone,bn,bno,room,rm,price:price==null?null:price,cur:effCur});saveOv();build();renderAll();closeAll();toast('이력을 수정했습니다.');return}
+  err('로컬 모드에서는 이 브라우저에서 등록한 이력만 수정할 수 있습니다.');
 }
 
 /* ================== CSV ================== */
@@ -1751,7 +1839,7 @@ document.addEventListener('click',e=>{
   if(!t)return;
   const a=t.dataset.act,v=t.dataset.v;
   if(t.tagName==='A')e.preventDefault();
-  if(!isAdmin() && ['view','part','algoPart','lowPg','poPart','poSel','poAll','poCsv','poPrint','stPart','stFilter','stLimit','lgPart','lgType','lgMonth','lgLimit','item','entry','entryItem','entryItemIn','adminPw','apiSave','apiOff','csvIn','bkOut','bkIn','reset','pubOut','delLog','win','rptMode','lang'].includes(a)){
+  if(!isAdmin() && ['view','part','algoPart','lowPg','poPart','poSel','poAll','poCsv','poPrint','stPart','stFilter','stLimit','lgPart','lgType','lgMonth','lgLimit','item','entry','entryItem','entryItemIn','adminPw','apiSave','apiOff','csvIn','bkOut','bkIn','reset','pubOut','delLog','editLog','lgSave','win','rptMode','lang'].includes(a)){
     if(a==='lang'){ /* language switch remains available on the public header */ }
     else { toast('관리자 로그인이 필요합니다.'); openLogin(); return; }
   }
@@ -1784,6 +1872,8 @@ document.addEventListener('click',e=>{
     case 'more':S.lgLimit+=150;renderMain();break;
     case 'moreStock':S.stLimit+=300;renderMain();break;
     case 'delLog':if(!needAdmin())break;delLog(t.dataset.id);break;
+    case 'editLog':if(!needAdmin())break;openEditLog(t.dataset.id);break;
+    case 'lgSave':if(!needAdmin())break;saveEditLog();break;
     case 'sync':refresh(true);break;
     case 'apiSave':{if(!needAdmin())break;const url=$('#apiUrl').value.trim(),key=$('#apiKey').value.trim(),user=$('#apiUser').value.trim();
       if(!url)return toast('웹 앱 URL을 입력하세요.');
@@ -2425,7 +2515,9 @@ renderAll();
         return {
           id: p.id || p.pending_id, ts: p.ts || p.timestamp || '', date: p.date || '', code: p.code || '',
           item: p.item || p.item_name || '', part: p.part || '', type: (p.type || '').toUpperCase(),
-          qty: +p.qty || 0, location: p.location || '', worker: p.worker || '', note: p.note || '',
+          qty: +p.qty || 0, location: p.location || '', zone: p.zone || p.location || '',
+          bldg_name: p.bldg_name || '', bldg_no: p.bldg_no || '', room_no: p.room_no || '',
+          worker: p.worker || '', note: p.note || '',
           status: (p.status || 'PENDING').toUpperCase(), reviewed_at: p.reviewed_at || '', size: p.size || ''
         };
       });
@@ -2482,6 +2574,10 @@ renderAll();
       var qty = (e.qty !== undefined ? (+e.qty || 0) : p.qty);
       var date = (e.date || p.date || '');
       var loc = (e.location !== undefined ? e.location : p.location);
+      var zone = (e.zone !== undefined ? e.zone : (p.zone || p.location || ''));
+      var bldgName = (e.bldg_name !== undefined ? e.bldg_name : (p.bldg_name || ''));
+      var bldgNo = (e.bldg_no !== undefined ? e.bldg_no : (p.bldg_no || ''));
+      var roomNo = (e.room_no !== undefined ? e.room_no : (p.room_no || ''));
       var note = (e.note !== undefined ? e.note : p.note);
       var size = (e.code === undefined || e.code === p.code) ? p.size : '';
       var f = pdFindItem(code, p.part, p.item, size);
@@ -2496,6 +2592,7 @@ renderAll();
       var risk = (it && after < 0);
       var shortOut = (it && type === 'OUT' && qty > before);
       rows.push({ p: p, it: it, code: code, type: type, qty: qty, date: date, loc: loc, note: note,
+        zone: zone, bldg_name: bldgName, bldg_no: bldgNo, room_no: roomNo,
         size: size, before: before, after: after, risk: risk, shortOut: shortOut, unknown: !it, amb: f.n > 1 });
     });
     return rows;
@@ -2508,7 +2605,7 @@ renderAll();
       if (PD.filter === 'IN' && r.type !== 'IN') return false;
       if (PD.filter === 'OUT' && r.type !== 'OUT') return false;
       if (q) {
-        var hay = [r.p.worker, r.p.item, r.p.code, r.p.location, r.p.note, r.it ? r.it.item : ''].join(' ').toLowerCase();
+        var hay = [r.p.worker, r.p.item, r.p.code, r.zone, r.bldg_name, r.bldg_no, r.room_no, r.p.location, r.p.note, r.it ? r.it.item : ''].join(' ').toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -2556,7 +2653,10 @@ renderAll();
         '<label>' + T('수량', 'Qty') + '<input type="number" min="1" step="any" data-pd="qty" data-id="' + esc(p.id) + '" value="' + esc(r.qty) + '"' + (canEdit ? '' : ' disabled') + '></label>' +
         '<label>' + T('일자', 'Date') + '<input type="date" data-pd="date" data-id="' + esc(p.id) + '" value="' + esc(r.date) + '"' + (canEdit ? '' : ' disabled') + '></label>' +
         '<label>' + T('코드', 'Code') + '<input type="text" data-pd="code" data-id="' + esc(p.id) + '" value="' + esc(r.code) + '"' + (canEdit ? '' : ' disabled') + '></label>' +
-        '<label>' + T('장소', 'Location') + '<input type="text" data-pd="location" data-id="' + esc(p.id) + '" value="' + esc(r.loc || '') + '"' + (canEdit ? '' : ' disabled') + '></label>' +
+        '<label>ZONE<input type="text" data-pd="zone" data-id="' + esc(p.id) + '" value="' + esc(r.zone || '') + '" maxlength="80"' + (canEdit ? '' : ' disabled') + '></label>' +
+        '<label>BUILDING NAME<input type="text" data-pd="bldg_name" data-id="' + esc(p.id) + '" value="' + esc(r.bldg_name || '') + '" maxlength="80"' + (canEdit ? '' : ' disabled') + '></label>' +
+        '<label>BUILDING NO<input type="text" data-pd="bldg_no" data-id="' + esc(p.id) + '" value="' + esc(r.bldg_no || '') + '" maxlength="80"' + (canEdit ? '' : ' disabled') + '></label>' +
+        '<label>ROOM NO<input type="text" data-pd="room_no" data-id="' + esc(p.id) + '" value="' + esc(r.room_no || '') + '" maxlength="80"' + (canEdit ? '' : ' disabled') + '></label>' +
         '<label class="wide">' + T('비고', 'Note') + '<input type="text" data-pd="note" data-id="' + esc(p.id) + '" value="' + esc(r.note || '') + '" maxlength="300"' + (canEdit ? '' : ' disabled') + '></label>' +
       '</div>' +
     '</div>';
@@ -2627,6 +2727,7 @@ renderAll();
       var e = PD.edit[id] || {};
       var o = { pending_id: id };
       ['date', 'code', 'type', 'location', 'note'].forEach(function(k){ if (e[k] !== undefined && String(e[k]) !== '') o[k] = e[k] });
+      ['zone', 'bldg_name', 'bldg_no', 'room_no'].forEach(function(k){ if (e[k] !== undefined) o[k] = e[k] });
       if (e.qty !== undefined && String(e.qty) !== '') o.qty = +e.qty;
       if (p && (o.type || p.type) === 'OUT') { /* 서버에서 재고 부족을 다시 확인합니다 */ }
       return o;
