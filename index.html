@@ -461,7 +461,8 @@ body.guest .stage{width:100%}
 
 
 /* ================== 파트별 자재 사용 내역서 (Excel 양식 · A3 명명 페이지) ================== */
-@page a3report{size:A3 portrait;margin:10mm}
+@page detaila4{size:A4 portrait;margin:8mm}
+@page monthlya4{size:A4 landscape;margin:8mm}
 @page report{size:A4 portrait;margin:8mm}
 .pu-filters{gap:8px}
 .pu-scroll-hint{display:none}
@@ -506,6 +507,34 @@ body.guest .stage{width:100%}
 .pu-foot{margin-top:10px;padding-top:8px;border-top:2px solid #111;font-size:11.5px;color:#222;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:space-between}
 .pu-foot b{font-weight:800}
 .pu-foot small{color:var(--muted)}
+/* ---------- 월간 보고서 창 안 3탭 + 월별 사용 내역서 표 ---------- */
+.rpt-tabbar{gap:8px;margin-bottom:10px}
+.rpt-tabbar .rpt-tabs{flex:0 1 auto}
+.rpt-tabbar .pu-tabs{flex:1 1 300px;max-width:640px}
+.rpt-tabs button{padding:7px 14px;font-size:12.5px}
+.mu-block{margin:0 0 10px;border:1px solid #c9d3e0;border-radius:8px;padding:8px 10px;background:#fbfcfe}
+.mu-hd{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#16212f;margin-bottom:5px}
+.mu-hd small{font-weight:500;color:var(--muted)}
+.mu-mini{overflow-x:auto}
+.mu-tbl{width:100%;min-width:1020px;border-collapse:collapse;table-layout:fixed;font-size:11px;color:#111;background:#fff;border:1.5px solid #111}
+.mu-tbl th,.mu-tbl td{border:1px solid #222;padding:4px 4px;text-align:center;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;line-height:1.3}
+.mu-tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mu-tbl .tl{text-align:left}
+.mu-tbl thead th{background:#d2dae5;font-weight:700}
+.mu-tbl .mu-tot{background:#eef2f9;font-weight:800}
+.mu-tbl tbody td{background:#fff}
+.mu-tbl .code{font-size:10px;color:#333}
+.mu-tbl tfoot td{background:#fff7cc;font-weight:700}
+.mu-tbl tfoot tr.mu-fu td{background:#fffbe6}
+.mu-tbl tfoot tr.mu-fi td{background:#fffdf2}
+.mu-mini-tbl{min-width:0;font-size:10.5px}
+.mu-mini-tbl .mu-lb{background:#d2dae5;font-weight:700;text-align:left;white-space:nowrap}
+.mu-mini-tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:900px){
+  .rpt-tabbar .rpt-tabs{flex:1 1 100%;width:100%;max-width:100%;flex-wrap:wrap}
+  .rpt-tabbar .pu-tabs{flex:1 1 100%;max-width:100%}
+  .rpt-tabs button{flex:1 1 auto;padding:6px 8px;font-size:11.5px;white-space:normal}
+}
 @media(max-width:900px){
   .pu-scroll-hint{display:block;font-size:11.5px;color:var(--muted);margin:0 0 8px 2px}
   .pu-sheet{padding:14px 12px}
@@ -517,37 +546,61 @@ body.guest .stage{width:100%}
 }
 @media print{
   html.pu-mode,body.pu-mode{width:auto!important;background:#fff!important}
-  html.pu-mode{page:a3report}
-  body.pu-mode{page:a3report;display:block}
+  html.detail-mode{page:detaila4}
+  html.monthly-mode{page:monthlya4}
+  body.pu-mode{display:block}
+  body.detail-mode{page:detaila4}
+  body.monthly-mode{page:monthlya4}
   body.pu-mode #main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
-  body.pu-mode .pu-sheet{page:a3report;width:100%!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  body.pu-mode .pu-sheet{width:100%!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  body.detail-mode .pu-sheet{page:detaila4}
+  body.monthly-mode .pu-sheet{page:monthlya4}
   body.pu-mode .pu-sheet *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  body.pu-mode .pu-top{gap:10px;margin-bottom:4mm}
+  body.pu-mode .pu-top{gap:8px;margin-bottom:2.5mm}
   body.pu-mode .pu-tt{display:flex;flex-direction:column;justify-content:center}
-  body.pu-mode .pu-kicker{font-size:8.5pt;margin-bottom:1mm}
-  body.pu-mode .pu-sheet h2{font-size:19pt!important;line-height:1.25;white-space:normal}
-  body.pu-mode .pu-sub2{font-size:9pt;margin-top:1mm}
-  body.pu-mode .pu-sheet table.sign th{width:66px;font-size:9.5pt;padding:2px 0}
-  body.pu-mode .pu-sheet table.sign th.sg-l{width:26px;font-size:9.5pt}
-  body.pu-mode .pu-sheet table.sign td.sg-b{height:44px}
-  body.pu-mode .pu-meta{font-size:9.5pt;margin:2mm 0 3mm;padding:1.6mm 0.5mm}
-  body.pu-mode .pu-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:2.5mm;margin-bottom:2.5mm}
-  body.pu-mode .pu-kpis .ann-box{padding:1.6mm 2.4mm!important}
-  body.pu-mode .pu-kpis small{font-size:7.5pt}
-  body.pu-mode .pu-kpis b{font-size:11pt}
-  body.pu-mode .pu-note{font-size:7.5pt;margin-bottom:2mm}
-  body.pu-mode .pu-item{margin-top:4mm;break-inside:avoid;page-break-inside:avoid}
+  body.pu-mode .pu-kicker{font-size:7.5pt;margin-bottom:.8mm}
+  body.pu-mode .pu-sheet h2{font-size:15pt!important;line-height:1.22;white-space:normal;letter-spacing:-.2px}
+  body.pu-mode .pu-sub2{font-size:8pt;margin-top:.6mm}
+  body.pu-mode .pu-meta{font-size:8pt;margin:1.5mm 0 2mm;padding:1.2mm 0.4mm}
+  body.pu-mode .pu-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.8mm;margin-bottom:1.8mm}
+  body.pu-mode .pu-kpis .ann-box{padding:1.2mm 2mm!important}
+  body.pu-mode .pu-kpis small{font-size:6.5pt}
+  body.pu-mode .pu-kpis b{font-size:9pt}
+  body.pu-mode .pu-note{font-size:6.5pt;margin-bottom:1.5mm;line-height:1.35}
+  body.pu-mode .mu-block{padding:1.4mm 2mm;margin-bottom:2mm;border-radius:2mm}
+  body.pu-mode .mu-hd{font-size:7pt;margin-bottom:1mm}
+  body.pu-mode .mu-mini{overflow:visible!important}
+  body.pu-mode .mu-mini-tbl{min-width:0!important;width:100%!important;font-size:5.8pt!important;border:1pt solid #111}
+  body.pu-mode .mu-mini-tbl th,body.pu-mode .mu-mini-tbl td{padding:.45mm .4mm;font-size:5.8pt;line-height:1.2;border:.4pt solid #222}
+  body.pu-mode .mu-mini-tbl .mu-lb{white-space:normal;font-size:5.8pt}
+  body.pu-mode .pu-item{margin-top:2.5mm;break-inside:avoid;page-break-inside:avoid}
   body.pu-mode .pu-tw{overflow:visible!important}
-  body.pu-mode .pu-tbl{min-width:0!important;width:100%!important;font-size:9pt;border:1.5pt solid #111}
+  body.pu-mode .pu-tbl{min-width:0!important;width:100%!important;font-size:7pt;border:1.2pt solid #111}
   body.pu-mode .pu-tbl thead{display:table-header-group}
   body.pu-mode .pu-tbl tr{break-inside:avoid;page-break-inside:avoid}
-  body.pu-mode .pu-tbl th,body.pu-mode .pu-tbl td{padding:1mm 1.6mm;border:0.5pt solid #222;font-size:9pt;line-height:1.25}
-  body.pu-mode .pu-tbl .pu-r1 th{font-size:11.5pt;padding:1.6mm 2mm}
-  body.pu-mode .pu-ptag{font-size:7.5pt;padding:0 1.2mm;margin-right:1.5mm}
-  body.pu-mode .pu-tbl .pu-r2 th{font-size:9pt}
-  body.pu-mode .pu-tbl .pu-r3 th{font-size:9pt}
-  body.pu-mode .pu-tbl .pu-r4 th{font-size:7.5pt}
-  body.pu-mode .pu-foot{margin-top:3mm;padding-top:1.6mm;font-size:8pt}
+  body.pu-mode .pu-tbl th,body.pu-mode .pu-tbl td{padding:.55mm .9mm;border:.4pt solid #222;font-size:7pt;line-height:1.22}
+  body.pu-mode .pu-tbl .pu-r1 th{font-size:8.8pt;padding:.9mm 1.4mm}
+  body.pu-mode .pu-ptag{font-size:5.8pt;padding:0 .7mm;margin-right:.8mm;vertical-align:1px}
+  body.pu-mode .pu-tbl .pu-r2 th{font-size:7pt}
+  body.pu-mode .pu-tbl .pu-r3 th{font-size:7pt}
+  body.pu-mode .pu-tbl .pu-r4 th{font-size:5.5pt}
+  body.pu-mode .pu-foot{margin-top:2.5mm;padding-top:1.2mm;font-size:6.5pt;line-height:1.3}
+  /* 월별 사용 내역서(A4 가로) 전용 */
+  body.monthly-mode .pu-sheet h2{font-size:18pt!important}
+  body.monthly-mode .pu-kicker{font-size:8pt}
+  body.monthly-mode .pu-sub2{font-size:8.5pt}
+  body.monthly-mode .pu-kpis b{font-size:10pt}
+  body.monthly-mode .pu-note{font-size:7pt;margin-bottom:1.8mm}
+  body.monthly-mode .mu-tbl{min-width:0!important;width:100%!important;font-size:7.5pt!important;border:1.2pt solid #111}
+  body.monthly-mode .mu-tbl thead{display:table-header-group}
+  body.monthly-mode .mu-tbl tr{break-inside:avoid;page-break-inside:avoid}
+  body.monthly-mode .mu-tbl th,body.monthly-mode .mu-tbl td{padding:.6mm .55mm;border:.4pt solid #222;font-size:7.5pt;line-height:1.22}
+  body.monthly-mode .mu-tbl thead th{font-size:6.8pt;background:#d2dae5}
+  body.monthly-mode .mu-tbl thead tr:first-child th{font-size:8pt}
+  body.monthly-mode .mu-tbl .pu-ptag{font-size:5.2pt;padding:0 .5mm;margin-right:.6mm;vertical-align:0}
+  body.monthly-mode .mu-tbl .code{font-size:6.3pt}
+  body.monthly-mode .mu-tbl tfoot td{font-size:7.5pt}
+  body.monthly-mode .pu-foot{font-size:7pt}
   /* 월간 보고서(A4) 인쇄 압축 — 한 장에 깔끔히 들어가도록 */
   body:not(.pu-mode) .sheet{page:report}
   body:not(.pu-mode) .sheet h4{margin:7px 0 2px!important}
@@ -564,6 +617,8 @@ body.guest .stage{width:100%}
   body:not(.pu-mode) .sheet .rpt-chart small{font-size:8px!important}
   body:not(.pu-mode) .sheet .mlab{font-size:7.5px}
   body:not(.pu-mode) .sheet .note{margin:2px 0 2px!important;line-height:1.35!important}
+  body:not(.pu-mode) .sheet table:not(.sign) th,body:not(.pu-mode) .sheet table:not(.sign) td{padding:2px 4px!important}
+}
   body:not(.pu-mode) .sheet table:not(.sign) th,body:not(.pu-mode) .sheet table:not(.sign) td{padding:2px 4px!important}
 }
 </style>
@@ -594,7 +649,6 @@ const STORE_KEY='maint_dash_v3';
 const VIEWS=[
  ['overview','개요','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
  ['report','월간 보고서','M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6'],
- ['partusage','파트별 사용 내역서','M4 5h16v14H4zM4 9h16M9 9v10M14 9v10'],
  ['algo','다빈도 자재 분석','M4 20V10M10 20V4M16 20v-7M22 20H2'],
  ['stock','재고 현황','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],
  ['buy','구매 필요 목록','M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01'],
@@ -804,7 +858,7 @@ function build(){
 }
 build();
 
-const S={view:'overview',part:'ALL',month:MONTHS[0],rptMode:'month',year:YEARS[0],win:3,algoPart:'ALL',q:'',stPart:'ALL',stFilter:'ALL',stLimit:400,lowPg:1,lgPart:'ALL',lgType:'ALL',lgQ:'',lgMonth:'ALL',lgLimit:150,rptTop:999,puPart:'ALL',puYear:(MONTHS[0]||'2026-12').slice(0,4),puMonth:(MONTHS[0]||'2026-12').slice(5,7),poWin:3,poFilter:'ALL',poTarget:3,poPart:'ALL',poQ:'',poOff:new Set()};
+const S={view:'overview',part:'ALL',month:MONTHS[0],rptMode:'month',year:YEARS[0],win:3,algoPart:'ALL',q:'',stPart:'ALL',stFilter:'ALL',stLimit:400,lowPg:1,lgPart:'ALL',lgType:'ALL',lgQ:'',lgMonth:'ALL',lgLimit:150,rptTop:999,rptTab:'report',puPart:'ALL',puYear:(MONTHS[0]||'2026-12').slice(0,4),puMonth:(MONTHS[0]||'2026-12').slice(5,7),poWin:3,poFilter:'ALL',poTarget:3,poPart:'ALL',poQ:'',poOff:new Set()};
 
 /* ================== 집계 함수 ================== */
 const inPart=(it,p)=>p==='ALL'||it.part===p;
@@ -1203,7 +1257,8 @@ const ICO=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 function partTabs(cur,act,withAll=true){
   return `<div class="tabs">${withAll?`<button class="${cur==='ALL'?'on':''}" data-act="${act}" data-v="ALL">전체</button>`:''}${PARTS.map(p=>`<button class="${cur===p.k?'on':''}" data-act="${act}" data-v="${esc(p.k)}"><i style="background:${p.c}"></i>${p.ko}</button>`).join('')}</div>`;
 }
-function monthSelect(){return `<select class="sel sm" data-act="month">${MONTHS.map(m=>`<option value="${m}" ${m===S.month?'selected':''}>${mLabel(m)}</option>`).join('')}</select>`}
+function monthOptions(){const base=MONTHS.slice();const now=todayStr().slice(0,7);let end=base.length&&base[0]>now?base[0]:now;end=addMonths(end,12);let start=base.length?base[base.length-1]:addMonths(now,-12);if(start>now)start=now;const out=[];let cur=end;while(cur>=start&&out.length<60){out.push(cur);cur=addMonths(cur,-1)}if(S.month&&!out.includes(S.month))out.unshift(S.month);return out}
+function monthSelect(){return `<select class="sel sm" data-act="month">${monthOptions().map(m=>`<option value="${m}" ${m===S.month?'selected':''}>${mLabel(m)}</option>`).join('')}</select>`}
 function trendTxt(t){if(t>0.15)return `<span class="up">▲ ${Math.min(999,Math.round(t*100))}%</span>`;if(t<-0.15)return `<span class="down">▼ ${Math.round(-t*100)}%</span>`;return `<span class="flat">― 유지</span>`}
 function runwayTxt(r){if(r==null)return '<span class="flat">-</span>';if(r<1)return `<span class="up">${r.toFixed(1)}개월</span>`;if(r<3)return `<span style="color:#a86a00;font-weight:700">${r.toFixed(1)}개월</span>`;return `<span>${r>60?'60개월+':r.toFixed(1)+'개월'}</span>`}
 
@@ -1222,7 +1277,7 @@ function renderSide(){
 }
 
 /* ================== 헤더 ================== */
-const TITLES={overview:['Camp Maintenance 통합 자재 현황','파트별 월간 사용 추이와 주요 자재 변동 및 품목 현황을 통합 조회합니다.'],report:['월간 보고서','선택한 월의 파트별 입·출고 현황을 한 장으로 정리합니다.'],partusage:['파트별 자재 사용 내역서','첨부 엑셀(Maintenance In-Out List) 양식 그대로, 선택한 파트에서 실제 사용(Out)한 자재만 모아 A3로 인쇄합니다.'],algo:['다빈도 자재 분석','출고 빈도·수량·최근성을 합산한 사용지수로 파트별 핵심 자재를 찾습니다.'],stock:['재고 현황','파트별 현재고와 기준재고(3개월분) 대비 상태입니다.'],logs:['입·출고 이력','자재가 어디에 사용되었는지 일자·장소별로 조회합니다.'],buy:['구매 필요 목록','출고 이력이 있는 자재 중 재고 부족·소진 임박 품목을 모아 권장 발주량과 예상 금액을 계산합니다.'],data:['데이터 관리','CSV 불러오기·내보내기, 백업과 초기화']};
+const TITLES={overview:['Camp Maintenance 통합 자재 현황','파트별 월간 사용 추이와 주요 자재 변동 및 품목 현황을 통합 조회합니다.'],report:['월간 보고서','선택한 월의 파트별 입·출고 현황과 파트별 세부·월별 사용 내역서를 한 창에서 봅니다.'],algo:['다빈도 자재 분석','출고 빈도·수량·최근성을 합산한 사용지수로 파트별 핵심 자재를 찾습니다.'],stock:['재고 현황','파트별 현재고와 기준재고(3개월분) 대비 상태입니다.'],logs:['입·출고 이력','자재가 어디에 사용되었는지 일자·장소별로 조회합니다.'],buy:['구매 필요 목록','출고 이력이 있는 자재 중 재고 부족·소진 임박 품목을 모아 권장 발주량과 예상 금액을 계산합니다.'],data:['데이터 관리','CSV 불러오기·내보내기, 백업과 초기화']};
 function syncChip(){
   if(!API.url)return `<button class="btn" data-act="view" data-v="data" title="구글 시트 연결 설정"><span class="dotc" style="background:#9aa7ba"></span>로컬 모드</button>`;
   if(SYNC.state==='loading')return `<span class="btn"><span class="dotc" style="background:#f2a413"></span>시트 불러오는 중…</span>`;
@@ -1394,9 +1449,24 @@ function missNote(a){
 function rptFilters(){
   const y=S.rptMode==='year',ys=YEARS.length?YEARS:[String(new Date().getFullYear())];
   if(!ys.includes(S.year))S.year=ys[0];
-  return `<div class="filters noprint">${rptModeBar()}${y?`<select class="sel sm" data-act="rptYear">${ys.map(v=>`<option value="${v}" ${v===S.year?'selected':''}>${v}${L('년','')}</option>`).join('')}</select>`:monthSelect()}<select class="sel sm" data-act="rptTop">${[5,8,15,999].map(n=>`<option value="${n}" ${S.rptTop===n?'selected':''}>${n===999?L('전체 품목','All items'):L('파트별 상위 ','Top per part ')+n}</option>`).join('')}</select><button class="btn" onclick="window.print()">🖨 ${L('인쇄 / PDF','Print / PDF')}</button><button class="btn" data-act="csvReport">${L('CSV 내보내기','Export CSV')}</button><button class="btn" data-act="view" data-v="partusage">${L('파트별 사용 내역서 ›','Part usage ledger ›')}</button></div>`;
+  return `<div class="filters noprint">${rptModeBar()}${y?`<select class="sel sm" data-act="rptYear">${ys.map(v=>`<option value="${v}" ${v===S.year?'selected':''}>${v}${L('년','')}</option>`).join('')}</select>`:monthSelect()}<select class="sel sm" data-act="rptTop">${[5,8,15,999].map(n=>`<option value="${n}" ${S.rptTop===n?'selected':''}>${n===999?L('전체 품목','All items'):L('파트별 상위 ','Top per part ')+n}</option>`).join('')}</select><button class="btn" onclick="window.print()">🖨 ${L('인쇄 / PDF','Print / PDF')}</button><button class="btn" data-act="csvReport">${L('CSV 내보내기','Export CSV')}</button></div>`;
 }
-function vReport(){return rptFilters()+(S.rptMode==='year'?vReportYear():vReportMonth())}
+const RPT_TABS=[['report','월간 보고서'],['detail','파트별 세부 사용 내역서'],['monthly','파트별 월별 사용 내역서']];
+const TAB_TITLES={detail:['파트별 세부 사용 내역서','월간 보고서 창에서 선택한 월의 파트별 세부 자재 사용 내역서를 봅니다.'],monthly:['파트별 월별 사용 내역서','월간 보고서 창에서 선택한 월을 끝 달로 하는 최근 12개월 월별 사용 내역서를 봅니다.']};
+function rptTabBar(){
+  const cur=S.rptTab||'report';const ps=puPartsList();
+  const chips=`<button class="${S.part==='ALL'?'on':''}" data-act="puPart" data-v="ALL">전체</button>`+ps.map(p=>`<button class="${S.part===p.k?'on':''}" data-act="puPart" data-v="${esc(p.k)}"><i style="background:${p.c}"></i>${esc(p.ko)}</button>`).join('');
+  return `<div class="filters noprint rpt-tabbar"><div class="rseg rpt-tabs">${RPT_TABS.map(t=>`<button class="${cur===t[0]?'on':''}" data-act="rptTab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="tabs pu-tabs">${chips}</div></div>`;
+}
+function puToolBar(printAct){
+  return `<div class="filters noprint pu-filters">${monthSelect()}<button class="btn pri" data-act="${printAct}">🖨️ A4 인쇄</button><span class="pu-hint">인쇄 창에서 용지 크기를 A4로 확인하세요</span></div>`;
+}
+function vReport(){
+  const tab=S.rptTab||'report';
+  if(tab==='detail')return rptTabBar()+puToolBar('puPrint')+vPartUsage();
+  if(tab==='monthly')return rptTabBar()+puToolBar('muPrint')+vMonthlyUsage();
+  return rptTabBar()+rptFilters()+(S.rptMode==='year'?vReportYear():vReportMonth());
+}
 
 function vReportMonth(){
   if(!S.month)return `<div class="sheet"><div class="rpt-top"><div class="rpt-t"><h2>${L('자재 입·출고 현황','Material In/Out Status')}</h2></div>${signTable()}</div><p class="note" style="text-align:center;padding:24px 0">${L('아직 입·출고 이력이 없습니다.','No in/out records yet.')}</p></div>`;
@@ -1467,22 +1537,21 @@ function puPartsList(){
   return out;
 }
 function puEnsure(){
-  const ps=puPartsList(); const ys=(YEARS.length?YEARS:[String(new Date().getFullYear())]);
-  if(S.puPart!=='ALL'&&!ps.some(p=>p.k===S.puPart))S.puPart='ALL';
-  if(S.puYear!=='ALL'&&!ys.includes(S.puYear))S.puYear=ys[0];
-  if(S.puMonth!=='ALL'&&!/^(0[1-9]|1[0-2])$/.test(String(S.puMonth)))S.puMonth='ALL';
-  return {ps,ys};
+  const ps=puPartsList();
+  S.puPart=S.part;                      /* 파트 칩·사이드바 파트 필터 공통 연동 */
+  if(!/^\d{4}-\d{2}$/.test(String(S.month||'')))S.month=(MONTHS[0]||'2026-12');
+  S.puYear=S.month.slice(0,4);S.puMonth=S.month.slice(5,7);
+  return {ps};
 }
 function puPartObj(k){ return PM[k]||{k,ko:k,en:k,c:'#6b7a90'}; }
-function puPeriodText(){ const y=S.puYear,m=S.puMonth; if(y==='ALL'&&m==='ALL')return '전체 기간'; if(m==='ALL')return y+'년'; if(y==='ALL')return (+m)+'월 (전체 연도)'; return y+'년 '+(+m)+'월'; }
-function puPeriodCode(){ const y=S.puYear,m=S.puMonth; if(y==='ALL'&&m==='ALL')return '전체기간'; if(m==='ALL')return y; if(y==='ALL')return '전체연도-'+m; return y+'-'+m; }
-function puPeriodRange(){
-  if(S.puYear!=='ALL'&&S.puMonth!=='ALL'){ const y=+S.puYear,m=+S.puMonth; const last=new Date(y,m,0).getDate(); return `${S.puYear}-${S.puMonth}-01 ~ ${S.puYear}-${S.puMonth}-${pad(last)}`; }
-  if(S.puYear!=='ALL')return S.puYear+'-01-01 ~ '+S.puYear+'-12-31';
-  if(!MONTHS.length)return '-';
-  const asc=MONTHS.slice().sort(); return asc[0]+' ~ '+asc[asc.length-1];
-}
-function puInPeriod(l){ return (S.puYear==='ALL'||l.date.slice(0,4)===S.puYear)&&(S.puMonth==='ALL'||l.date.slice(5,7)===S.puMonth); }
+function puMonthNum(){ return /^\d{4}-\d{2}$/.test(String(S.month||''))?(+S.month.slice(5,7)):null; }
+function puPeriodText(){ const n=puMonthNum(); return n?mLabel(S.month):'전체 기간'; }
+function puPeriodCode(){ return /^\d{4}-\d{2}$/.test(String(S.month||''))?S.month:'전체기간'; }
+function puLastDay(m){ const y=+m.slice(0,4),mm=+m.slice(5,7); return m+'-'+pad(new Date(y,mm,0).getDate()); }
+function puPeriodRange(){ return /^\d{4}-\d{2}$/.test(String(S.month||''))?S.month+'-01 ~ '+puLastDay(S.month):'-'; }
+function puDetailTitle(){ const n=puMonthNum(); return (n?n+'월 ':'전체 ')+'Maintenance 파트별 세부 사용 내역서'; }
+function puMonthlyTitle(){ const n=puMonthNum(); return (n?n+'월 ':'전체 ')+'Maintenance 파트별 월별 사용 내역서'; }
+function puInPeriod(l){ return l.date.slice(0,7)===S.month; }
 function puDataset(){
   const {ps}=puEnsure(); const part=S.puPart;
   const order=new Map(PARTS.map((p,i)=>[p.k,i]));
@@ -1505,6 +1574,42 @@ function puDataset(){
   rows.sort((a,b)=>{ const pa=order.has(a.it.part)?order.get(a.it.part):99, pb=order.has(b.it.part)?order.get(b.it.part):99; return pa-pb||b.outQ-a.outQ||String(a.it.item).localeCompare(String(b.it.item)); });
   return {ps,rows};
 }
+/* ---------- 롤링 12개월 월별 총 합계: 기준 월 S.month 를 끝 달로 하는 정확히 12개월 ---------- */
+function muMonths(){ return windowMonths(S.month,12); }
+function muMultiYear(ms){ return ms[0].slice(0,4)!==ms[ms.length-1].slice(0,4); }
+function muColLabel(m,multi){ const mm=+m.slice(5,7); return multi?"'"+m.slice(2,4)+'.'+mm:mm+'월'; }
+function muAmountCell(v,c){ if(!(v>0))return ''; return c==='IQD'?Math.round(v).toLocaleString('en-US'):'$'+fmtP(v); }
+function muDataset(){
+  const {ps}=puEnsure(); const ms=muMonths(), set=new Set(ms), part=S.puPart;
+  const order=new Map(PARTS.map((p,i)=>[p.k,i]));
+  const map=new Map();
+  LOGS.forEach(l=>{
+    if(part!=='ALL'&&l.it.part!==part)return;
+    const m=l.date.slice(0,7); if(!set.has(m)||!(l.out>0))return;
+    let a=map.get(l.it); if(!a){a={it:l.it,q:{},amt:{},n:{}}; ms.forEach(x=>{a.q[x]=0;a.amt[x]=newAmt();a.n[x]=0}); map.set(l.it,a)}
+    a.q[m]+=l.out; a.n[m]+=1; addLogAmt(a.amt[m],l,l.out);
+  });
+  const rows=[];
+  map.forEach(a=>{
+    const totQ=ms.reduce((s,m)=>s+a.q[m],0); if(!(totQ>0))return;
+    const totN=ms.reduce((s,m)=>s+a.n[m],0), totA=newAmt();
+    ms.forEach(m=>{CURS.forEach(c=>{totA[c]+=a.amt[m][c]; if(a.amt[m].n[c])totA.n[c]++})});
+    rows.push({it:a.it,q:a.q,n:a.n,amt:a.amt,totQ,totN,totA});
+  });
+  rows.sort((a,b)=>{ const pa=order.has(a.it.part)?order.get(a.it.part):99, pb=order.has(b.it.part)?order.get(b.it.part):99; return pa-pb||b.totQ-a.totQ||String(a.it.item).localeCompare(String(b.it.item)); });
+  const mt={q:{},n:{},amt:{}}; ms.forEach(m=>{mt.q[m]=0;mt.n[m]=0;mt.amt[m]=newAmt()});
+  rows.forEach(r=>{ms.forEach(m=>{mt.q[m]+=r.q[m];mt.n[m]+=r.n[m];CURS.forEach(c=>{mt.amt[m][c]+=r.amt[m][c]; if(r.amt[m].n[c])mt.amt[m].n[c]++})})});
+  return {ps,ms,set,rows,mt};
+}
+function muSummaryTable(){
+  const {ms,rows,mt}=muDataset(); const multi=muMultiYear(ms);
+  const head=`<tr><th class="mu-lb">월별 총 합계</th>${ms.map(m=>`<th>${esc(muColLabel(m,multi))}</th>`).join('')}<th class="mu-tot">12개월 합계</th></tr>`;
+  const sumQ=ms.reduce((s,m)=>s+mt.q[m],0), sumU=ms.reduce((s,m)=>s+mt.amt[m].USD,0), sumI=ms.reduce((s,m)=>s+mt.amt[m].IQD,0);
+  const rowQ=`<tr><th class="mu-lb">출고 수량</th>${ms.map(m=>`<td class="n">${mt.q[m]?fmt(mt.q[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(sumQ)}</b></td></tr>`;
+  const rowU=`<tr><th class="mu-lb">출고 금액 (USD)</th>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].USD,'USD')}</td>`).join('')}<td class="n mu-tot"><b>${sumU?'$'+fmtP(sumU):'-'}</b></td></tr>`;
+  const rowI=`<tr><th class="mu-lb">출고 금액 (IQD)</th>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].IQD,'IQD')}</td>`).join('')}<td class="n mu-tot"><b>${sumI?Math.round(sumI).toLocaleString('en-US'):'-'}</b></td></tr>`;
+  return `<div class="mu-mini"><table class="mu-tbl mu-mini-tbl"><thead>${head}</thead><tbody>${rowQ}${rowU}${rowI}</tbody></table></div>`;
+}
 function puLedgerTable(it,idx,grp,before,after){
   const r=[];
   grp.forEach(([mon,ls])=>{
@@ -1514,7 +1619,7 @@ function puLedgerTable(it,idx,grp,before,after){
       r.push(`<tr><td>${esc(l.date)}</td><td>${esc(l.zone)}</td><td>${esc(l.bn)}</td><td>${esc(l.bno)}</td><td>${esc(l.room)}</td><td class="n">${l.in?fmt(l.in):''}</td><td class="n">${l.out?fmt(l.out):''}</td><td class="n">${fmt(after.get(l.seq))}</td><td class="tl">${esc(l.rm||'')}</td></tr>`);
     });
     const inS=ls.reduce((s,l)=>s+l.in,0), outS=ls.reduce((s,l)=>s+l.out,0);
-    r.push(`<tr class="pu-sub"><td colspan="5">Sub-Total= (${MON[+mon.slice(5,7)]})</td><td class="n">${inS?fmt(inS):''}</td><td class="n">${fmt(outS)}</td><td class="n">${fmt(after.get(ls[ls.length-1].seq))}</td><td></td></tr>`);
+    r.push(`<tr class="pu-sub"><td colspan="5">Sub total / ${MON[+mon.slice(5,7)]}</td><td class="n">${inS?fmt(inS):''}</td><td class="n">${fmt(outS)}</td><td class="n">${fmt(after.get(ls[ls.length-1].seq))}</td><td></td></tr>`);
   });
   const pt=PM[it.part]||{ko:it.part,c:'#6b7a90'};
   const tag=S.puPart==='ALL'?`<span class="pu-ptag" style="background:${pt.c}">${esc(pt.ko)}</span>`:'';
@@ -1531,7 +1636,7 @@ function puLedgerTable(it,idx,grp,before,after){
   </table></div></div>`;
 }
 function vPartUsage(){
-  const {ps,ys}=puEnsure(); const {rows}=puDataset();
+  const {ps}=puEnsure(); const {rows}=puDataset(); const {ms,rows:muRows}=muDataset();
   const part=S.puPart==='ALL'?null:puPartObj(S.puPart);
   const partName=part?`${part.ko} (${part.en})`:'전체 파트';
   const totQ=rows.reduce((s,x)=>s+x.outQ,0), totIn=rows.reduce((s,x)=>s+x.inQ,0), totN=rows.reduce((s,x)=>s+x.outN,0);
@@ -1539,16 +1644,44 @@ function vPartUsage(){
   const amtText=CURS.filter(c=>amt.n[c]).map(c=>money(amt[c],c)).join(' / ')||'-';
   const scopeN=ITEMS.filter(it=>S.puPart==='ALL'||it.part===S.puPart).length;
   const exclN=Math.max(0,scopeN-rows.length);
-  const chips=`<button class="${S.puPart==='ALL'?'on':''}" data-act="puPart" data-v="ALL">전체</button>`+ps.map(p=>`<button class="${S.puPart===p.k?'on':''}" data-act="puPart" data-v="${esc(p.k)}"><i style="background:${p.c}"></i>${esc(p.ko)}</button>`).join('');
-  const filters=`<div class="filters noprint pu-filters"><div class="tabs pu-tabs">${chips}</div><select class="sel sm" data-act="puYear"><option value="ALL">전체 연도</option>${ys.map(v=>`<option value="${v}" ${S.puYear===v?'selected':''}>${v}년</option>`).join('')}</select><select class="sel sm" data-act="puMonth"><option value="ALL">전체 기간</option>${Array.from({length:12},(_,i)=>pad(i+1)).map(mm=>`<option value="${mm}" ${S.puMonth===mm?'selected':''}>${+mm}월</option>`).join('')}</select><button class="btn pri" data-act="puPrint">🖨️ A3 인쇄</button><span class="pu-hint">인쇄 창에서 용지 크기를 A3로 확인하세요</span></div>`;
   const kp=[['사용 품목',rows.length+'종'],['출고 건수',totN+'건'],['출고 수량',fmt(totQ)],['입고 수량',fmt(totIn)],['출고 금액 (USD / IQD)',amtText]];
-  const head=`<div class="pu-top"><div class="pu-tt"><div class="pu-kicker">MAINTENANCE · 첨부 Excel 「Maintenance In-Out List」 양식</div><h2>${esc(puPeriodText())} MAINTENANCE 파트별 자재 사용 내역서</h2><div class="pu-sub2">${esc(partName)} · 실제 사용(Out) 기록이 있는 자재만 표시</div></div>${signTable()}</div>
+  const head=`<div class="pu-top"><div class="pu-tt"><div class="pu-kicker">MAINTENANCE · 첨부 Excel 「Maintenance In-Out List」 양식</div><h2>${esc(puDetailTitle())}</h2><div class="pu-sub2">${esc(partName)} · ${esc(puPeriodText())} · 실제 사용(Out) 기록이 있는 자재만 표시</div></div></div>
   <div class="pu-meta"><span>팀명(파트명): 관리재경팀 캠프운영파트</span><span>파트: ${esc(partName)}</span><span>기간: ${esc(puPeriodRange())}</span></div>
   <div class="pu-kpis">${kp.map(x=>`<div class="ann-box"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
-  <p class="pu-note">출고금액 = 거래 당시 기록된 단가(미기록 이력은 현재 단가) × 수량, USD와 IQD는 환산하지 않고 각각 합산합니다. 출고(Out) 기록이 없는 자재는 이 내역서에서 제외됩니다${exclN?` (${exclN}종 제외)`:''}.</p>`;
+  <p class="pu-note">출고금액 = 거래 당시 기록된 단가(미기록 이력은 현재 단가) × 수량, USD와 IQD는 환산하지 않고 각각 합산합니다. 출고(Out) 기록이 없는 자재는 이 내역서에서 제외됩니다${exclN?` (${exclN}종 제외)`:''}.</p>
+  <div class="mu-block"><div class="mu-hd">월별 총 합계 <small>${esc(ms[0])} ~ ${esc(ms[ms.length-1])} (최근 12개월 · 실제 사용 Out 기준)</small></div>${muSummaryTable()}</div>`;
   const body=rows.length?rows.map((x,i)=>puLedgerTable(x.it,i,[...x.mins.entries()],x.before,x.after)).join(''):`<div class="pu-empty">${esc(puPeriodText())} · ${esc(partName)} 에 사용(Out) 기록이 있는 자재가 없습니다.</div>`;
-  const foot=`<div class="pu-foot"><span><b>합계</b> · 사용 품목 ${rows.length}종 · 출고 ${totN}건 / ${fmt(totQ)} · 입고 ${fmt(totIn)} · 출고금액 ${amtText}</span><small>양식: Date · Place of installation (ZONE · BUILDING NAME · BUILDING NO · ROOM NO) · IN · Out · Total · Remarks · 월별 전월이월 / Sub-Total</small></div>`;
-  return filters+`<div class="pu-scroll-hint noprint">← 좌우로 밀면 표 전체가 보입니다 →</div><div class="pu-sheet" id="puSheet">${head}${body}${foot}</div>`;
+  const foot=`<div class="pu-foot"><span><b>합계</b> · 사용 품목 ${rows.length}종 · 출고 ${totN}건 / ${fmt(totQ)} · 입고 ${fmt(totIn)} · 출고금액 ${amtText}</span><small>양식: Date · Place of installation (ZONE · BUILDING NAME · BUILDING NO · ROOM NO) · IN · Out · Total · Remarks · 월별 전월이월 / Sub total</small></div>`;
+  return `<div class="pu-scroll-hint noprint">← 좌우로 밀면 표 전체가 보입니다 →</div><div class="pu-sheet" id="puSheet">${head}${body}${foot}</div>`;
+}
+function vMonthlyUsage(){
+  const {ps}=puEnsure(); const {ms,rows,mt}=muDataset(); const multi=muMultiYear(ms);
+  const part=S.puPart==='ALL'?null:puPartObj(S.puPart);
+  const partName=part?`${part.ko} (${part.en})`:'전체 파트';
+  const totQ=rows.reduce((s,x)=>s+x.totQ,0), totN=rows.reduce((s,x)=>s+x.totN,0);
+  const amt=newAmt(); rows.forEach(x=>CURS.forEach(c=>{amt[c]+=x.totA[c]; if(x.totA.n[c])amt.n[c]++}));
+  const amtText=CURS.filter(c=>amt.n[c]).map(c=>money(amt[c],c)).join(' / ')||'-';
+  const scopeN=ITEMS.filter(it=>S.puPart==='ALL'||it.part===S.puPart).length;
+  const exclN=Math.max(0,scopeN-rows.length);
+  const kp=[['사용 품목',rows.length+'종'],['12개월 출고 건수',totN+'건'],['12개월 출고 수량',fmt(totQ)],['12개월 출고 금액 (USD / IQD)',amtText]];
+  const vcols=ms.map(m=>`<col>`).join('');
+  const head=`<div class="pu-top"><div class="pu-tt"><div class="pu-kicker">MAINTENANCE · 월별 총 합계 (기준 ${esc(mLabel(S.month))})</div><h2>${esc(puMonthlyTitle())}</h2><div class="pu-sub2">${esc(partName)} · ${esc(ms[0])} ~ ${esc(ms[ms.length-1])} · 실제 사용(Out) 수량 기준</div></div></div>
+  <div class="pu-meta"><span>팀명(파트명): 관리재경팀 캠프운영파트</span><span>파트: ${esc(partName)}</span><span>기간: ${esc(ms[0])}-01 ~ ${esc(puLastDay(ms[ms.length-1]))}</span><span>기준월: ${esc(mLabel(S.month))}</span></div>
+  <div class="pu-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${kp.map(x=>`<div class="ann-box"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
+  <p class="pu-note">월별 값은 실제 사용(Out) 수량이며 0은 빈칸입니다. 출고금액 = 거래 당시 기록된 단가(미기록 이력은 현재 단가) × 수량, USD와 IQD는 환산하지 않고 각각 합산합니다. 최근 12개월 안에 출고(Out) 기록이 없는 자재는 제외됩니다${exclN?` (${exclN}종 제외)`:''}.</p>`;
+  const rowsHtml=rows.map((r,i)=>{const pt=PM[r.it.part]||{ko:r.it.part,c:'#6b7a90'}; const tag=S.puPart==='ALL'?`<span class="pu-ptag" style="background:${pt.c}">${esc(pt.ko)}</span>`:'';
+    return `<tr><td>${i+1}</td><td class="tl"><b>${tag}${esc(r.it.item)}</b></td><td>${esc(r.it.size)}</td><td class="code">${esc(r.it.code)}</td>${ms.map(m=>`<td class="n">${r.q[m]?fmt(r.q[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(r.totQ)}</b></td><td class="n">${fmt(r.it.stock)}</td></tr>`}).join('');
+  const sumQ=ms.reduce((s,m)=>s+mt.q[m],0), sumU=ms.reduce((s,m)=>s+mt.amt[m].USD,0), sumI=ms.reduce((s,m)=>s+mt.amt[m].IQD,0);
+  const footRows=`<tr class="mu-fq"><td colspan="4" class="tl">월별 총 합계 · 출고 수량</td>${ms.map(m=>`<td class="n">${mt.q[m]?fmt(mt.q[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(sumQ)}</b></td><td></td></tr>
+  <tr class="mu-fu"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (USD)</td>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].USD,'USD')}</td>`).join('')}<td class="n mu-tot"><b>${sumU?'$'+fmtP(sumU):'-'}</b></td><td></td></tr>
+  <tr class="mu-fi"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (IQD)</td>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].IQD,'IQD')}</td>`).join('')}<td class="n mu-tot"><b>${sumI?Math.round(sumI).toLocaleString('en-US'):'-'}</b></td><td></td></tr>`;
+  const table=`<div class="pu-tw"><table class="mu-tbl"><colgroup><col style="width:3.5%"><col style="width:17.5%"><col style="width:11.5%"><col style="width:7.5%">${vcols}<col style="width:8%"><col style="width:7%"></colgroup>
+    <thead><tr><th rowspan="2">No</th><th rowspan="2">품명</th><th rowspan="2">규격</th><th rowspan="2">코드</th><th colspan="12">월별 출고 수량 (${multi?'연도 표기':'1월 ~ 12월'})</th><th rowspan="2" class="mu-tot">12개월 합계</th><th rowspan="2">현재고</th></tr>
+    <tr>${ms.map(m=>`<th>${esc(muColLabel(m,multi))}</th>`).join('')}</tr></thead>
+    <tbody>${rowsHtml||`<tr><td colspan="18" style="text-align:center;color:var(--muted);padding:18px">최근 12개월(${esc(ms[0])} ~ ${esc(ms[ms.length-1])}) 동안 ${esc(partName)} 에 출고(Out) 기록이 있는 자재가 없습니다.</td></tr>`}</tbody>
+    ${rows.length?`<tfoot>${footRows}</tfoot>`:''}</table></div>`;
+  const foot=`<div class="pu-foot"><span><b>합계</b> · 사용 품목 ${rows.length}종 · 출고 ${totN}건 / ${fmt(totQ)} · 출고금액 ${amtText}</span><small>기준월 ${esc(S.month)} · 최근 12개월 (${esc(ms[0])} ~ ${esc(ms[ms.length-1])}) · 실제 사용(Out) 기준</small></div>`;
+  return `<div class="pu-scroll-hint noprint">← 좌우로 밀면 표 전체가 보입니다 →</div><div class="pu-sheet mu-sheet" id="muSheet">${head}${table}${foot}</div>`;
 }
 
 /* ================== 다빈도 분석 ================== */
@@ -2015,19 +2148,20 @@ window.addEventListener('popstate',e=>{
   if(!st||st.ov)return;               // 팝업을 닫는 뒤로 가기: 화면은 그대로
   if(!isAdmin()){S.view='overview';S.part='ALL';S.algoPart='ALL';S.stPart='ALL';history.replaceState(navState(),'','#overview');renderAll();return;}
   if(VIEW_IDS.includes(st.v)&&(st.v!==S.view||st.p!==S.part)){
-    S.view=st.v;S.part=st.p;S.algoPart=st.p;S.stPart=st.p;renderAll();window.scrollTo(0,0)}
+    S.view=st.v;S.rptTab='report';S.part=st.p;S.algoPart=st.p;S.stPart=st.p;renderAll();window.scrollTo(0,0)}
 });
 (function initNav(){ // 첫 진입: 메인 화면을 바닥 기록으로 깔고 그 위에 현재 화면을 쌓음
-  const m=location.hash.replace(/^#/,'').split('/');const v=m[0];
+  const m=location.hash.replace(/^#/,'').split('/');const raw=m[0];
+  const v=raw==='partusage'?'report':raw;   /* 기존 #partusage → 월간 보고서의 '파트별 세부 사용 내역서' 탭 */
   const target=isAdmin()&&VIEW_IDS.includes(v)?v:'overview';
   let p='ALL';if(m[1]){try{const d=decodeURIComponent(m[1]);if(PM[d])p=d}catch(e){}}
-  S.view='overview';S.part='ALL';S.algoPart='ALL';S.stPart='ALL';
+  S.view='overview';S.part='ALL';S.algoPart='ALL';S.stPart='ALL';S.rptTab='report';
   history.replaceState(navState(),'','#overview');
-  if(target!=='overview'||p!=='ALL'){S.view=target;S.part=p;S.algoPart=p;S.stPart=p;history.pushState(navState(),'',navHash())}
+  if(target!=='overview'||p!=='ALL'){S.view=target;if(raw==='partusage')S.rptTab='detail';S.part=p;S.algoPart=p;S.stPart=p;history.pushState(navState(),'',navHash())}
 })();
 function renderMain(){
   if(!isAdmin()) S.view='overview';
-  const v=isAdmin()?({overview:vOverview,report:vReport,partusage:vPartUsage,algo:vAlgo,stock:vStock,buy:vBuy,logs:vLogs,data:vData}[S.view]):()=>hero();
+  const v=isAdmin()?({overview:vOverview,report:vReport,algo:vAlgo,stock:vStock,buy:vBuy,logs:vLogs,data:vData}[S.view]):()=>hero();
   gfStop();
   const y=window.scrollY;$('#main').innerHTML=tbar()+v();window.scrollTo(0,y);attachHero();gfMount();syncPuMode();
   const qi=$('#q');if(qi)qi.addEventListener('input',e=>{S.q=e.target.value;S.stLimit=400;const pos=e.target.selectionStart;renderMain();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)});
@@ -2037,7 +2171,10 @@ function renderMain(){
   const bi=$('#bkIn');if(bi)bi.addEventListener('change',e=>{const f=e.target.files[0];if(!f||!isAdmin())return;const r=new FileReader();r.onload=x=>{try{const o=JSON.parse(x.target.result);OV={logs:o.logs||[],edits:o.edits||{},newItems:o.newItems||[],del:o.del||[],prices:o.prices||{}};saveOv();build();renderAll();toast('백업을 복원했습니다.')}catch(err){toast('복원 실패: 파일 형식 오류')}};r.readAsText(f);e.target.value=''});
 }
 function applyAccessMode(){document.body.classList.toggle('guest',!isAdmin());syncPuMode();}
-function syncPuMode(){const on=S.view==='partusage';document.documentElement.classList.toggle('pu-mode',on);document.body.classList.toggle('pu-mode',on);}
+function syncPuMode(){const d=S.view==='report'&&S.rptTab==='detail',m=S.view==='report'&&S.rptTab==='monthly',on=d||m;
+  document.documentElement.classList.toggle('pu-mode',on);document.body.classList.toggle('pu-mode',on);
+  document.documentElement.classList.toggle('detail-mode',d);document.body.classList.toggle('detail-mode',d);
+  document.documentElement.classList.toggle('monthly-mode',m);document.body.classList.toggle('monthly-mode',m);}
 function renderAll(){applyAccessMode();renderSide();renderMain()}
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='adPw'||e.target.id==='adPw2'||e.target.id==='adName')){e.preventDefault();adminLogin()}});
@@ -2047,12 +2184,12 @@ document.addEventListener('click',e=>{
   if(!t)return;
   const a=t.dataset.act,v=t.dataset.v;
   if(t.tagName==='A')e.preventDefault();
-  if(!isAdmin() && ['view','part','algoPart','lowPg','poPart','poSel','poAll','poCsv','poPrint','stPart','stFilter','stLimit','lgPart','lgType','lgMonth','lgLimit','item','entry','entryItem','entryItemIn','adminPw','apiSave','apiOff','csvIn','bkOut','bkIn','reset','pubOut','delLog','editLog','lgSave','win','rptMode','puPart','puPrint','lang'].includes(a)){
+  if(!isAdmin() && ['view','part','algoPart','lowPg','poPart','poSel','poAll','poCsv','poPrint','stPart','stFilter','stLimit','lgPart','lgType','lgMonth','lgLimit','item','entry','entryItem','entryItemIn','adminPw','apiSave','apiOff','csvIn','bkOut','bkIn','reset','pubOut','delLog','editLog','lgSave','win','rptMode','rptTab','puPart','puPrint','muPrint','lang'].includes(a)){
     if(a==='lang'){ /* language switch remains available on the public header */ }
     else { toast('관리자 로그인이 필요합니다.'); openLogin(); return; }
   }
   switch(a){
-    case 'view':closeDom();S.view=v;pushNav();renderAll();window.scrollTo(0,0);break;
+    case 'view':closeDom();if(v==='partusage'){S.view='report';S.rptTab='detail'}else{S.view=v;S.rptTab='report'}pushNav();renderAll();window.scrollTo(0,0);break;
     case 'part':S.part=v;S.lowPg=1;S.algoPart=v;S.stPart=v;if(S.view==='data')S.view='overview';pushNav();renderAll();break;
     case 'algoPart':S.algoPart=v;renderMain();break;
     case 'lowPg':if(!t.disabled){S.lowPg=+v;renderMain()}break;
@@ -2065,8 +2202,10 @@ document.addEventListener('click',e=>{
     case 'month':if(t.tagName!=='SELECT'){S.month=v;S.rptMode='month';renderMain()}break;
     case 'rptMode':S.rptMode=v==='year'?'year':'month';renderMain();break;
     case 'rptYear':S.year=v;renderMain();break;
-    case 'puPart':S.puPart=v;renderMain();break;
-    case 'puPrint':printDoc('partusage');break;
+    case 'rptTab':S.rptTab=v==='detail'?'detail':v==='monthly'?'monthly':'report';renderMain();break;
+    case 'puPart':S.part=v;S.puPart=v;S.lowPg=1;S.algoPart=v;S.stPart=v;renderAll();break;
+    case 'puPrint':printDoc('detail');break;
+    case 'muPrint':printDoc('monthly');break;
     case 'item':openItem(+t.dataset.id);break;
     case 'graphReset':gfReset();break;
     case 'close':closeAll();break;
@@ -2110,7 +2249,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.act){const a=t.dataset.act;
-    if(a==='month'){S.month=t.value;renderMain()}
+    if(a==='month'){S.month=t.value;S.rptMode='month';renderMain()}
     else if(a==='win'){S.win=+t.value;renderMain()}
     else if(a==='rptTop'){S.rptTop=+t.value;renderMain()}
     else if(a==='rptYear'){S.year=t.value;renderMain()}
@@ -2186,8 +2325,8 @@ const TB={name:'김수환',nameEn:'Kim Su-hwan',tel:'0780-926-2434'};
 function clk(tz){return new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}
 function clkDate(){return new Intl.DateTimeFormat(LANG==='en'?'en-US':'ko-KR',{timeZone:'Asia/Baghdad',month:LANG==='en'?'short':'long',day:'numeric',weekday:'short'}).format(new Date())}
 function tbar(){
-  const yr=S.view==='report'&&S.rptMode==='year';
-  const t=yr?[L('연간 결산','Annual Summary'),L('선택한 연도의 파트별 입·출고와 비용을 한 장으로 정리합니다.','One-page annual summary of in/out and cost by part.')]:TITLES[S.view];
+  const yr=S.view==='report'&&(S.rptTab||'report')==='report'&&S.rptMode==='year';
+  const t=yr?[L('연간 결산','Annual Summary'),L('선택한 연도의 파트별 입·출고와 비용을 한 장으로 정리합니다.','One-page annual summary of in/out and cost by part.')]:(S.view==='report'&&TAB_TITLES[S.rptTab])?TAB_TITLES[S.rptTab]:TITLES[S.view];
   const last12=MONTHS.slice(0,12).reverse();
   const chips=yr?`<div class="chips">${YEARS.map(y=>{const st=yearStats(y,S.part);return `<button class="mchip ${y===S.year?'on':''}" data-act="rptYear" data-v="${y}"><small>${y}</small><b>${L('연간','Year')}</b><em>${L('출고','Out')} ${st.outN}${L('건','')}</em></button>`}).join('')}</div>`
   :['overview','report','algo'].includes(S.view)?`<div class="chips">${last12.map(m=>{const st=monthStats(m,S.part);return `<button class="mchip ${m===S.month?'on':''}" data-act="month" data-v="${m}"><small>${m.slice(0,4)}</small><b>${shortM(m)}</b><em>출고 ${st.outN}건</em></button>`}).join('')}</div>`:'';
@@ -2205,10 +2344,11 @@ setInterval(clockTick,1000);
 function printBaseTitle(){ return L('BNCP 자재 입·출고 관리','BNCP Material In/Out Management'); }
 function printDocTitle(kind){
   const k=kind||S.view;
-  if(k==='partusage'){
-    const p=S.puPart==='ALL'?'전체파트':(PM[S.puPart]?PM[S.puPart].ko:String(S.puPart).replace(/[\\/:*?"<>|]/g,' '));
-    return '파트별_자재_사용_내역서_'+p+'_'+puPeriodCode();
-  }
+  const tab=S.view==='report'?(S.rptTab||'report'):'report';
+  const p=S.part==='ALL'?'전체파트':((PM[S.part]||puPartObj(S.part)).ko||String(S.part));
+  const mn=puMonthNum()||12;
+  if(k==='detail'||(k==='report'&&tab==='detail'))return mn+'월_Maintenance_파트별_세부_사용_내역서_'+p+'_'+puPeriodCode();
+  if(k==='monthly'||(k==='report'&&tab==='monthly'))return mn+'월_Maintenance_파트별_월별_사용_내역서_'+p+'_'+puPeriodCode();
   if(k==='report'&&S.rptMode==='year')return (S.year||'')+'_자재_입출고_연간_결산';
   if(k==='report')return (S.month||'')+'_자재_입출고_월간보고서';
   return printBaseTitle();
