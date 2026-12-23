@@ -516,7 +516,7 @@ body.guest .stage{width:100%}
 .mu-hd{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#16212f;margin-bottom:5px}
 .mu-hd small{font-weight:500;color:var(--muted)}
 .mu-mini{overflow-x:auto}
-.mu-tbl{width:100%;min-width:1060px;box-sizing:border-box;border-collapse:collapse;table-layout:fixed;font-size:10px;color:#111;background:#fff;border:1.5px solid #111}
+.mu-tbl{width:100%;min-width:1080px;box-sizing:border-box;border-collapse:collapse;table-layout:fixed;font-size:10px;color:#111;background:#fff;border:1.5px solid #111}
 .mu-tbl th,.mu-tbl td{border:1px solid #222;padding:2px 1px;text-align:center;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;line-height:1.28}
 .mu-tbl thead th{white-space:normal;font-size:9px;line-height:1.18}
 .mu-tbl thead th.mu-in{background:#dbe6f5}
@@ -1688,7 +1688,7 @@ function vMonthlyUsage(){
   const exclN=Math.max(0,scopeN-rows.length);
   const mism=rows.filter(muCarryMismatch); const matchTxt=mism.length?`차액 ${mism.length}건`:`일치 ✓ (${rows.length}/${rows.length})`;
   const kp=[['입·출고 품목',rows.length+'종'],['12개월 입고 수량',fmt(totIn)],['12개월 출고 건수',totN+'건'],['12개월 출고 수량',fmt(totOut)],['12개월 출고 금액 (USD / IQD)',amtText]];
-  const vcols=ms.map(m=>`<col style="width:2.525%"><col style="width:2.525%">`).join('');
+  const vcols=ms.map(m=>`<col style="width:2.5%"><col style="width:2.5%">`).join('');
   const head=`<div class="pu-top"><div class="pu-tt"><div class="pu-kicker">MAINTENANCE · 월별 총 합계 (기준 ${esc(mLabel(S.month))})</div><h2>${esc(puMonthlyTitle())}</h2><div class="pu-sub2">${esc(partName)} · ${esc(ms[0])} ~ ${esc(ms[ms.length-1])} · 월별 입고(IN) / 출고(Out) 수량 · 이월 자재 = ${esc(carryDate)} 마감 이월량 (현재고 역산 매치: 이월 + 입고 − 출고 = 마감재고)</div></div></div>
   <div class="pu-meta"><span>팀명(파트명): 관리재경팀 캠프운영파트</span><span>파트: ${esc(partName)}</span><span>기간: ${esc(ms[0])}-01 ~ ${esc(winEnd)}</span><span>기준월: ${esc(mLabel(S.month))}</span><span>이월 기준일: ${esc(carryDate)}</span></div>
   <div class="pu-kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">${kp.map(x=>`<div class="ann-box"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
@@ -1700,11 +1700,11 @@ function vMonthlyUsage(){
   const sumCarry=rows.reduce((s,r)=>s+r.carry,0), sumStock=rows.reduce((s,r)=>s+r.it.stock,0), sumEnd=rows.reduce((s,r)=>s+r.endBal,0);
   const footRows=`<tr class="mu-fq mu-fq-in"><td colspan="4" class="tl">월별 총 합계 · 입고 수량</td><td class="n mu-tot mu-carry">${fmt(sumCarry)}</td>${ms.map(m=>`<td class="n mu-in">${mt.qin[m]?fmt(mt.qin[m]):''}</td><td class="mu-out"></td>`).join('')}<td class="n mu-tot"><b>${fmt(sumIn)}</b></td><td></td><td class="n mu-tot"><b>${fmt(sumStock)}</b></td></tr>
   <tr class="mu-fq mu-fq-out"><td colspan="4" class="tl">월별 총 합계 · 출고 수량</td><td class="mu-carry"></td>${ms.map(m=>`<td class="mu-in"></td><td class="n mu-out">${mt.qout[m]?fmt(mt.qout[m]):''}</td>`).join('')}<td></td><td class="n mu-tot"><b>${fmt(sumOut)}</b></td><td></td></tr>
-  <tr class="mu-fu"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (USD)</td><td class="mu-carry"></td>${ms.map(m=>`<td class="n" colspan="2">${muAmountCell(mt.amt[m].USD,'USD')}</td>`).join('')}<td></td><td class="n mu-tot"><b>${sumU?'$'+fmtP(sumU):'-'}</b></td><td></td></tr>
-  <tr class="mu-fi"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (IQD)</td><td class="mu-carry"></td>${ms.map(m=>`<td class="n" colspan="2">${muAmountCell(mt.amt[m].IQD,'IQD')}</td>`).join('')}<td></td><td class="n mu-tot"><b>${sumI?Math.round(sumI).toLocaleString('en-US'):'-'}</b></td><td></td></tr>`;
+  <tr class="mu-fu"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (USD)</td><td class="mu-carry"></td>${ms.map(m=>`<td class="n" colspan="2">${muAmountCell(mt.amt[m].USD,'USD')}</td>`).join('')}<td class="n mu-tot" colspan="3"><b>${sumU?'$'+fmtP(sumU):'-'}</b></td></tr>
+  <tr class="mu-fi"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (IQD)</td><td class="mu-carry"></td>${ms.map(m=>`<td class="n" colspan="2">${muAmountCell(mt.amt[m].IQD,'IQD')}</td>`).join('')}<td class="n mu-tot" colspan="3"><b>${sumI?Math.round(sumI).toLocaleString('en-US'):'-'}</b></td></tr>`;
   const thTop=`<th rowspan="2">No</th><th rowspan="2">품명</th><th rowspan="2">규격</th><th rowspan="2">코드</th><th rowspan="2" class="mu-carry">이월<br>자재</th>${ms.map(m=>`<th colspan="2" class="mu-mth">${esc(muColLabel(m,multi))}</th>`).join('')}<th rowspan="2" class="mu-tot mu-toti">총 입고</th><th rowspan="2" class="mu-tot mu-toto">총 출고</th><th rowspan="2">현재고</th>`;
   const thSub=ms.map(m=>`<th class="mu-in">입고</th><th class="mu-out">출고</th>`).join('');
-  const table=`<div class="pu-tw"><table class="mu-tbl"><colgroup><col style="width:2%"><col style="width:12%"><col style="width:7%"><col style="width:5.6%"><col style="width:3.5%">${vcols}<col style="width:3.1%"><col style="width:3.1%"><col style="width:3.1%"></colgroup>
+  const table=`<div class="pu-tw"><table class="mu-tbl"><colgroup><col style="width:2%"><col style="width:9.2%"><col style="width:9.6%"><col style="width:5.3%"><col style="width:3.6%">${vcols}<col style="width:3.4%"><col style="width:3.4%"><col style="width:3.5%"></colgroup>
     <thead><tr>${thTop}</tr><tr>${thSub}</tr></thead>
     <tbody>${rowsHtml||`<tr><td colspan="32" style="text-align:center;color:var(--muted);padding:18px">최근 12개월(${esc(ms[0])} ~ ${esc(ms[ms.length-1])}) 동안 ${esc(partName)} 에 입고(IN)·출고(Out) 기록이 있는 자재가 없습니다.</td></tr>`}</tbody>
     ${rows.length?`<tfoot>${footRows}</tfoot>`:''}</table></div>`;
