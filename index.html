@@ -462,7 +462,7 @@ body.guest .stage{width:100%}
 
 /* ================== 파트별 자재 사용 내역서 (Excel 양식 · A3 명명 페이지) ================== */
 @page detaila4{size:A4 portrait;margin:8mm}
-@page monthlya4{size:A4 landscape;margin:8mm}
+@page monthlya3{size:A3 landscape;margin:8mm}
 @page report{size:A4 portrait;margin:8mm}
 .pu-filters{gap:8px}
 .pu-scroll-hint{display:none}
@@ -516,14 +516,25 @@ body.guest .stage{width:100%}
 .mu-hd{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#16212f;margin-bottom:5px}
 .mu-hd small{font-weight:500;color:var(--muted)}
 .mu-mini{overflow-x:auto}
-.mu-tbl{width:100%;min-width:1020px;border-collapse:collapse;table-layout:fixed;font-size:11px;color:#111;background:#fff;border:1.5px solid #111}
-.mu-tbl th,.mu-tbl td{border:1px solid #222;padding:4px 4px;text-align:center;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;line-height:1.3}
+.mu-tbl{width:100%;min-width:1060px;box-sizing:border-box;border-collapse:collapse;table-layout:fixed;font-size:10px;color:#111;background:#fff;border:1.5px solid #111}
+.mu-tbl th,.mu-tbl td{border:1px solid #222;padding:2px 1px;text-align:center;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;line-height:1.28}
+.mu-tbl thead th{white-space:normal;font-size:9px;line-height:1.18}
+.mu-tbl thead th.mu-in{background:#dbe6f5}
+.mu-tbl thead th.mu-out{background:#f7e3d9}
+.mu-tbl td.mu-in{color:#1f58a8}
+.mu-tbl td.mu-carry,.mu-tbl th.mu-carry{background:#eef6ee;font-weight:700}
+.mu-tbl .mu-toti{background:#eaf2fb}
+.mu-tbl .mu-toto{background:#fdf1e8}
+.mu-tbl tfoot td.mu-in{color:#1f58a8}
+.mu-tbl tfoot td.mu-out{color:#8a3a1c}
+.mu-tbl tfoot tr.mu-fq-in td{background:#fff9d6}
+.mu-tbl tfoot tr.mu-fq-out td{background:#fff5c2}
 .mu-tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mu-tbl .tl{text-align:left}
 .mu-tbl thead th{background:#d2dae5;font-weight:700}
 .mu-tbl .mu-tot{background:#eef2f9;font-weight:800}
 .mu-tbl tbody td{background:#fff}
-.mu-tbl .code{font-size:10px;color:#333}
+.mu-tbl .code{font-size:8px;color:#333}
 .mu-tbl tfoot td{background:#fff7cc;font-weight:700}
 .mu-tbl tfoot tr.mu-fu td{background:#fffbe6}
 .mu-tbl tfoot tr.mu-fi td{background:#fffdf2}
@@ -547,14 +558,14 @@ body.guest .stage{width:100%}
 @media print{
   html.pu-mode,body.pu-mode{width:auto!important;background:#fff!important}
   html.detail-mode{page:detaila4}
-  html.monthly-mode{page:monthlya4}
+  html.monthly-mode{page:monthlya3}
   body.pu-mode{display:block}
   body.detail-mode{page:detaila4}
-  body.monthly-mode{page:monthlya4}
+  body.monthly-mode{page:monthlya3}
   body.pu-mode #main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
   body.pu-mode .pu-sheet{width:100%!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;background:#fff!important}
   body.detail-mode .pu-sheet{page:detaila4}
-  body.monthly-mode .pu-sheet{page:monthlya4}
+  body.monthly-mode .pu-sheet{page:monthlya3}
   body.pu-mode .pu-sheet *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body.pu-mode .pu-top{gap:8px;margin-bottom:2.5mm}
   body.pu-mode .pu-tt{display:flex;flex-direction:column;justify-content:center}
@@ -585,21 +596,23 @@ body.guest .stage{width:100%}
   body.pu-mode .pu-tbl .pu-r3 th{font-size:7pt}
   body.pu-mode .pu-tbl .pu-r4 th{font-size:5.5pt}
   body.pu-mode .pu-foot{margin-top:2.5mm;padding-top:1.2mm;font-size:6.5pt;line-height:1.3}
-  /* 월별 사용 내역서(A4 가로) 전용 */
+  /* 월별 사용 내역서(A3 가로 · 32열: No·품명·규격·코드·이월 자재·12개월×입고/출고·총입고·총출고·현재고) 전용 */
   body.monthly-mode .pu-sheet h2{font-size:18pt!important}
   body.monthly-mode .pu-kicker{font-size:8pt}
-  body.monthly-mode .pu-sub2{font-size:8.5pt}
+  body.monthly-mode .pu-sub2{font-size:8pt}
   body.monthly-mode .pu-kpis b{font-size:10pt}
-  body.monthly-mode .pu-note{font-size:7pt;margin-bottom:1.8mm}
-  body.monthly-mode .mu-tbl{min-width:0!important;width:100%!important;font-size:7.5pt!important;border:1.2pt solid #111}
+  body.monthly-mode .pu-note{font-size:6.9pt;margin-bottom:1.6mm}
+  body.monthly-mode .mu-tbl{min-width:0!important;width:100%!important;font-size:7.2pt!important;border:1.2pt solid #111}
   body.monthly-mode .mu-tbl thead{display:table-header-group}
   body.monthly-mode .mu-tbl tr{break-inside:avoid;page-break-inside:avoid}
-  body.monthly-mode .mu-tbl th,body.monthly-mode .mu-tbl td{padding:.6mm .55mm;border:.4pt solid #222;font-size:7.5pt;line-height:1.22}
-  body.monthly-mode .mu-tbl thead th{font-size:6.8pt;background:#d2dae5}
-  body.monthly-mode .mu-tbl thead tr:first-child th{font-size:8pt}
-  body.monthly-mode .mu-tbl .pu-ptag{font-size:5.2pt;padding:0 .5mm;margin-right:.6mm;vertical-align:0}
-  body.monthly-mode .mu-tbl .code{font-size:6.3pt}
-  body.monthly-mode .mu-tbl tfoot td{font-size:7.5pt}
+  body.monthly-mode .mu-tbl th,body.monthly-mode .mu-tbl td{padding:.4mm .3mm;border:.4pt solid #222;font-size:7.2pt;line-height:1.2}
+  body.monthly-mode .mu-tbl thead th{font-size:6.5pt;background:#d2dae5}
+  body.monthly-mode .mu-tbl thead tr:first-child th{font-size:7.5pt}
+  body.monthly-mode .mu-tbl thead tr:nth-child(2) th{font-size:5.9pt;padding-top:.25mm;padding-bottom:.25mm}
+  body.monthly-mode .mu-tbl .pu-ptag{font-size:4.9pt;padding:0 .45mm;margin-right:.5mm;vertical-align:0}
+  body.monthly-mode .mu-tbl .code{font-size:5.8pt}
+  body.monthly-mode .mu-tbl tfoot td{font-size:6.8pt}
+  body.monthly-mode .mu-tbl tfoot td.tl{font-size:6.6pt}
   body.monthly-mode .pu-foot{font-size:7pt}
   /* 월간 보고서(A4) 인쇄 압축 — 한 장에 깔끔히 들어가도록 */
   body:not(.pu-mode) .sheet{page:report}
@@ -1449,7 +1462,7 @@ function missNote(a){
 function rptFilters(){
   const y=S.rptMode==='year',ys=YEARS.length?YEARS:[String(new Date().getFullYear())];
   if(!ys.includes(S.year))S.year=ys[0];
-  return `<div class="filters noprint">${rptModeBar()}${y?`<select class="sel sm" data-act="rptYear">${ys.map(v=>`<option value="${v}" ${v===S.year?'selected':''}>${v}${L('년','')}</option>`).join('')}</select>`:monthSelect()}<select class="sel sm" data-act="rptTop">${[5,8,15,999].map(n=>`<option value="${n}" ${S.rptTop===n?'selected':''}>${n===999?L('전체 품목','All items'):L('파트별 상위 ','Top per part ')+n}</option>`).join('')}</select><button class="btn" onclick="window.print()">🖨 ${L('인쇄 / PDF','Print / PDF')}</button><button class="btn" data-act="csvReport">${L('CSV 내보내기','Export CSV')}</button></div>`;
+  return `<div class="filters noprint">${rptModeBar()}${y?`<select class="sel sm" data-act="rptYear">${ys.map(v=>`<option value="${v}" ${v===S.year?'selected':''}>${v}${L('년','')}</option>`).join('')}</select>`:monthSelect()}<select class="sel sm" data-act="rptTop">${[5,8,15,999].map(n=>`<option value="${n}" ${S.rptTop===n?'selected':''}>${n===999?L('전체 품목','All items'):L('파트별 상위 ','Top per part ')+n}</option>`).join('')}</select><button class="btn" onclick="window.print()">🖨️ ${L('A4 인쇄','A4 Print')}</button><span class="pu-hint">${L('인쇄 창에서 용지 크기를 A4로 확인하세요','Check A4 paper size in the print dialog')}</span><button class="btn" data-act="csvReport">${L('CSV 내보내기','Export CSV')}</button></div>`;
 }
 const RPT_TABS=[['report','월간 보고서'],['detail','파트별 세부 사용 내역서'],['monthly','파트별 월별 사용 내역서']];
 const TAB_TITLES={detail:['파트별 세부 사용 내역서','월간 보고서 창에서 선택한 월의 파트별 세부 자재 사용 내역서를 봅니다.'],monthly:['파트별 월별 사용 내역서','월간 보고서 창에서 선택한 월을 끝 달로 하는 최근 12개월 월별 사용 내역서를 봅니다.']};
@@ -1458,13 +1471,13 @@ function rptTabBar(){
   const chips=`<button class="${S.part==='ALL'?'on':''}" data-act="puPart" data-v="ALL">전체</button>`+ps.map(p=>`<button class="${S.part===p.k?'on':''}" data-act="puPart" data-v="${esc(p.k)}"><i style="background:${p.c}"></i>${esc(p.ko)}</button>`).join('');
   return `<div class="filters noprint rpt-tabbar"><div class="rseg rpt-tabs">${RPT_TABS.map(t=>`<button class="${cur===t[0]?'on':''}" data-act="rptTab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="tabs pu-tabs">${chips}</div></div>`;
 }
-function puToolBar(printAct){
-  return `<div class="filters noprint pu-filters">${monthSelect()}<button class="btn pri" data-act="${printAct}">🖨️ A4 인쇄</button><span class="pu-hint">인쇄 창에서 용지 크기를 A4로 확인하세요</span></div>`;
+function puToolBar(printAct,a3){
+  return `<div class="filters noprint pu-filters">${monthSelect()}<button class="btn pri" data-act="${printAct}">🖨️ ${a3?'A3':'A4'} 인쇄</button><span class="pu-hint">인쇄 창에서 용지 크기를 ${a3?'A3 가로':'A4'}로 확인하세요</span></div>`;
 }
 function vReport(){
   const tab=S.rptTab||'report';
-  if(tab==='detail')return rptTabBar()+puToolBar('puPrint')+vPartUsage();
-  if(tab==='monthly')return rptTabBar()+puToolBar('muPrint')+vMonthlyUsage();
+  if(tab==='detail')return rptTabBar()+puToolBar('puPrint',false)+vPartUsage();
+  if(tab==='monthly')return rptTabBar()+puToolBar('muPrint',true)+vMonthlyUsage();
   return rptTabBar()+rptFilters()+(S.rptMode==='year'?vReportYear():vReportMonth());
 }
 
@@ -1579,36 +1592,46 @@ function muMonths(){ return windowMonths(S.month,12); }
 function muMultiYear(ms){ return ms[0].slice(0,4)!==ms[ms.length-1].slice(0,4); }
 function muColLabel(m,multi){ const mm=+m.slice(5,7); return multi?"'"+m.slice(2,4)+'.'+mm:mm+'월'; }
 function muAmountCell(v,c){ if(!(v>0))return ''; return c==='IQD'?Math.round(v).toLocaleString('en-US'):'$'+fmtP(v); }
+function muCarryDate(ms){ const d=new Date(+ms[0].slice(0,4),+ms[0].slice(5,7)-1,1); d.setDate(d.getDate()-1); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function muCarryMismatch(r){ return Math.abs(r.carry + r.totIn - r.totOut - r.endBal) > 1e-6; }
 function muDataset(){
   const {ps}=puEnsure(); const ms=muMonths(), set=new Set(ms), part=S.puPart;
+  const winStart=ms[0]+'-01', winEnd=puLastDay(ms[ms.length-1]), carryDate=muCarryDate(ms);
   const order=new Map(PARTS.map((p,i)=>[p.k,i]));
   const map=new Map();
   LOGS.forEach(l=>{
     if(part!=='ALL'&&l.it.part!==part)return;
-    const m=l.date.slice(0,7); if(!set.has(m)||!(l.out>0))return;
-    let a=map.get(l.it); if(!a){a={it:l.it,q:{},amt:{},n:{}}; ms.forEach(x=>{a.q[x]=0;a.amt[x]=newAmt();a.n[x]=0}); map.set(l.it,a)}
-    a.q[m]+=l.out; a.n[m]+=1; addLogAmt(a.amt[m],l,l.out);
+    const m=l.date.slice(0,7);
+    let a=map.get(l.it);
+    if(!a){a={it:l.it,qin:{},qout:{},amt:{},n:{},netSince:0,netAfter:0}; ms.forEach(x=>{a.qin[x]=0;a.qout[x]=0;a.amt[x]=newAmt();a.n[x]=0}); map.set(l.it,a)}
+    if(set.has(m)){ a.qin[m]+=l.in; a.qout[m]+=l.out; if(l.out>0)a.n[m]+=1; addLogAmt(a.amt[m],l,l.out); }
+    if(l.date>=winStart)a.netSince+=l.in-l.out;   /* winStart 이후 전체 순변동(입고−출고) → 이월 자재 역산용 */
+    if(l.date>winEnd)a.netAfter+=l.in-l.out;      /* 윈도우 종료일 이후 순변동 → 윈도우 마감 잔량 보정용 */
   });
   const rows=[];
   map.forEach(a=>{
-    const totQ=ms.reduce((s,m)=>s+a.q[m],0); if(!(totQ>0))return;
+    const totIn=ms.reduce((s,m)=>s+a.qin[m],0), totOut=ms.reduce((s,m)=>s+a.qout[m],0);
+    if(!(totIn>0||totOut>0))return;               /* 최근 12개월 안에 입고(IN) 또는 출고(Out)가 있는 자재만 */
     const totN=ms.reduce((s,m)=>s+a.n[m],0), totA=newAmt();
     ms.forEach(m=>{CURS.forEach(c=>{totA[c]+=a.amt[m][c]; if(a.amt[m].n[c])totA.n[c]++})});
-    rows.push({it:a.it,q:a.q,n:a.n,amt:a.amt,totQ,totN,totA});
+    const carry=a.it.stock-a.netSince;            /* 이월 자재 = 현재고 − winStart 이후 순변동 = 기준일(winStart 전날) 마감 이월량 */
+    const endBal=a.it.stock-a.netAfter;           /* 윈도우 마감 잔량 = 현재고 − 윈도우 종료일 이후 순변동 */
+    rows.push({it:a.it,qin:a.qin,qout:a.qout,n:a.n,amt:a.amt,totIn,totOut,totN,totA,carry,endBal});
   });
-  rows.sort((a,b)=>{ const pa=order.has(a.it.part)?order.get(a.it.part):99, pb=order.has(b.it.part)?order.get(b.it.part):99; return pa-pb||b.totQ-a.totQ||String(a.it.item).localeCompare(String(b.it.item)); });
-  const mt={q:{},n:{},amt:{}}; ms.forEach(m=>{mt.q[m]=0;mt.n[m]=0;mt.amt[m]=newAmt()});
-  rows.forEach(r=>{ms.forEach(m=>{mt.q[m]+=r.q[m];mt.n[m]+=r.n[m];CURS.forEach(c=>{mt.amt[m][c]+=r.amt[m][c]; if(r.amt[m].n[c])mt.amt[m].n[c]++})})});
-  return {ps,ms,set,rows,mt};
+  rows.sort((a,b)=>{ const pa=order.has(a.it.part)?order.get(a.it.part):99, pb=order.has(b.it.part)?order.get(b.it.part):99; return pa-pb||b.totOut-a.totOut||b.totIn-a.totIn||String(a.it.item).localeCompare(String(b.it.item)); });
+  const mt={qin:{},qout:{},n:{},amt:{}}; ms.forEach(m=>{mt.qin[m]=0;mt.qout[m]=0;mt.n[m]=0;mt.amt[m]=newAmt()});
+  rows.forEach(r=>{ms.forEach(m=>{mt.qin[m]+=r.qin[m];mt.qout[m]+=r.qout[m];mt.n[m]+=r.n[m];CURS.forEach(c=>{mt.amt[m][c]+=r.amt[m][c]; if(r.amt[m].n[c])mt.amt[m].n[c]++})})});
+  return {ps,ms,set,rows,mt,winStart,winEnd,carryDate,multi:muMultiYear(ms)};
 }
 function muSummaryTable(){
-  const {ms,rows,mt}=muDataset(); const multi=muMultiYear(ms);
+  const {ms,rows,mt,multi}=muDataset();
   const head=`<tr><th class="mu-lb">월별 총 합계</th>${ms.map(m=>`<th>${esc(muColLabel(m,multi))}</th>`).join('')}<th class="mu-tot">12개월 합계</th></tr>`;
-  const sumQ=ms.reduce((s,m)=>s+mt.q[m],0), sumU=ms.reduce((s,m)=>s+mt.amt[m].USD,0), sumI=ms.reduce((s,m)=>s+mt.amt[m].IQD,0);
-  const rowQ=`<tr><th class="mu-lb">출고 수량</th>${ms.map(m=>`<td class="n">${mt.q[m]?fmt(mt.q[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(sumQ)}</b></td></tr>`;
+  const sumIn=ms.reduce((s,m)=>s+mt.qin[m],0), sumQ=ms.reduce((s,m)=>s+mt.qout[m],0), sumU=ms.reduce((s,m)=>s+mt.amt[m].USD,0), sumI=ms.reduce((s,m)=>s+mt.amt[m].IQD,0);
+  const rowIn=`<tr><th class="mu-lb">입고 수량</th>${ms.map(m=>`<td class="n">${mt.qin[m]?fmt(mt.qin[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(sumIn)}</b></td></tr>`;
+  const rowQ=`<tr><th class="mu-lb">출고 수량</th>${ms.map(m=>`<td class="n">${mt.qout[m]?fmt(mt.qout[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(sumQ)}</b></td></tr>`;
   const rowU=`<tr><th class="mu-lb">출고 금액 (USD)</th>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].USD,'USD')}</td>`).join('')}<td class="n mu-tot"><b>${sumU?'$'+fmtP(sumU):'-'}</b></td></tr>`;
   const rowI=`<tr><th class="mu-lb">출고 금액 (IQD)</th>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].IQD,'IQD')}</td>`).join('')}<td class="n mu-tot"><b>${sumI?Math.round(sumI).toLocaleString('en-US'):'-'}</b></td></tr>`;
-  return `<div class="mu-mini"><table class="mu-tbl mu-mini-tbl"><thead>${head}</thead><tbody>${rowQ}${rowU}${rowI}</tbody></table></div>`;
+  return `<div class="mu-mini"><table class="mu-tbl mu-mini-tbl"><thead>${head}</thead><tbody>${rowIn}${rowQ}${rowU}${rowI}</tbody></table></div>`;
 }
 function puLedgerTable(it,idx,grp,before,after){
   const r=[];
@@ -1655,32 +1678,37 @@ function vPartUsage(){
   return `<div class="pu-scroll-hint noprint">← 좌우로 밀면 표 전체가 보입니다 →</div><div class="pu-sheet" id="puSheet">${head}${body}${foot}</div>`;
 }
 function vMonthlyUsage(){
-  const {ps}=puEnsure(); const {ms,rows,mt}=muDataset(); const multi=muMultiYear(ms);
+  const {ps}=puEnsure(); const {ms,rows,mt,multi,carryDate,winStart,winEnd}=muDataset();
   const part=S.puPart==='ALL'?null:puPartObj(S.puPart);
   const partName=part?`${part.ko} (${part.en})`:'전체 파트';
-  const totQ=rows.reduce((s,x)=>s+x.totQ,0), totN=rows.reduce((s,x)=>s+x.totN,0);
+  const totIn=rows.reduce((s,x)=>s+x.totIn,0), totOut=rows.reduce((s,x)=>s+x.totOut,0), totN=rows.reduce((s,x)=>s+x.totN,0);
   const amt=newAmt(); rows.forEach(x=>CURS.forEach(c=>{amt[c]+=x.totA[c]; if(x.totA.n[c])amt.n[c]++}));
   const amtText=CURS.filter(c=>amt.n[c]).map(c=>money(amt[c],c)).join(' / ')||'-';
   const scopeN=ITEMS.filter(it=>S.puPart==='ALL'||it.part===S.puPart).length;
   const exclN=Math.max(0,scopeN-rows.length);
-  const kp=[['사용 품목',rows.length+'종'],['12개월 출고 건수',totN+'건'],['12개월 출고 수량',fmt(totQ)],['12개월 출고 금액 (USD / IQD)',amtText]];
-  const vcols=ms.map(m=>`<col>`).join('');
-  const head=`<div class="pu-top"><div class="pu-tt"><div class="pu-kicker">MAINTENANCE · 월별 총 합계 (기준 ${esc(mLabel(S.month))})</div><h2>${esc(puMonthlyTitle())}</h2><div class="pu-sub2">${esc(partName)} · ${esc(ms[0])} ~ ${esc(ms[ms.length-1])} · 실제 사용(Out) 수량 기준</div></div></div>
-  <div class="pu-meta"><span>팀명(파트명): 관리재경팀 캠프운영파트</span><span>파트: ${esc(partName)}</span><span>기간: ${esc(ms[0])}-01 ~ ${esc(puLastDay(ms[ms.length-1]))}</span><span>기준월: ${esc(mLabel(S.month))}</span></div>
-  <div class="pu-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${kp.map(x=>`<div class="ann-box"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
-  <p class="pu-note">월별 값은 실제 사용(Out) 수량이며 0은 빈칸입니다. 출고금액 = 거래 당시 기록된 단가(미기록 이력은 현재 단가) × 수량, USD와 IQD는 환산하지 않고 각각 합산합니다. 최근 12개월 안에 출고(Out) 기록이 없는 자재는 제외됩니다${exclN?` (${exclN}종 제외)`:''}.</p>`;
+  const mism=rows.filter(muCarryMismatch); const matchTxt=mism.length?`차액 ${mism.length}건`:`일치 ✓ (${rows.length}/${rows.length})`;
+  const kp=[['입·출고 품목',rows.length+'종'],['12개월 입고 수량',fmt(totIn)],['12개월 출고 건수',totN+'건'],['12개월 출고 수량',fmt(totOut)],['12개월 출고 금액 (USD / IQD)',amtText]];
+  const vcols=ms.map(m=>`<col style="width:2.525%"><col style="width:2.525%">`).join('');
+  const head=`<div class="pu-top"><div class="pu-tt"><div class="pu-kicker">MAINTENANCE · 월별 총 합계 (기준 ${esc(mLabel(S.month))})</div><h2>${esc(puMonthlyTitle())}</h2><div class="pu-sub2">${esc(partName)} · ${esc(ms[0])} ~ ${esc(ms[ms.length-1])} · 월별 입고(IN) / 출고(Out) 수량 · 이월 자재 = ${esc(carryDate)} 마감 이월량 (현재고 역산 매치: 이월 + 입고 − 출고 = 마감재고)</div></div></div>
+  <div class="pu-meta"><span>팀명(파트명): 관리재경팀 캠프운영파트</span><span>파트: ${esc(partName)}</span><span>기간: ${esc(ms[0])}-01 ~ ${esc(winEnd)}</span><span>기준월: ${esc(mLabel(S.month))}</span><span>이월 기준일: ${esc(carryDate)}</span></div>
+  <div class="pu-kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">${kp.map(x=>`<div class="ann-box"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>
+  <p class="pu-note">월별 값은 입고(IN)·출고(Out) 수량이며 0은 빈칸입니다. 이월 자재 = ${esc(carryDate)} 마감 이월량으로, 현재고에서 ${esc(winStart)} 이후 순변동(입고−출고)을 역산해 매치했습니다(이월 + 입고 − 출고 = 마감재고). 출고금액 = 거래 당시 기록된 단가(미기록 이력은 현재 단가) × 수량, USD와 IQD는 환산하지 않고 각각 합산합니다. 최근 12개월 안에 입고(IN)·출고(Out) 기록이 없는 자재는 제외됩니다${exclN?` (${exclN}종 제외)`:''}.</p>`;
   const rowsHtml=rows.map((r,i)=>{const pt=PM[r.it.part]||{ko:r.it.part,c:'#6b7a90'}; const tag=S.puPart==='ALL'?`<span class="pu-ptag" style="background:${pt.c}">${esc(pt.ko)}</span>`:'';
-    return `<tr><td>${i+1}</td><td class="tl"><b>${tag}${esc(r.it.item)}</b></td><td>${esc(r.it.size)}</td><td class="code">${esc(r.it.code)}</td>${ms.map(m=>`<td class="n">${r.q[m]?fmt(r.q[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(r.totQ)}</b></td><td class="n">${fmt(r.it.stock)}</td></tr>`}).join('');
-  const sumQ=ms.reduce((s,m)=>s+mt.q[m],0), sumU=ms.reduce((s,m)=>s+mt.amt[m].USD,0), sumI=ms.reduce((s,m)=>s+mt.amt[m].IQD,0);
-  const footRows=`<tr class="mu-fq"><td colspan="4" class="tl">월별 총 합계 · 출고 수량</td>${ms.map(m=>`<td class="n">${mt.q[m]?fmt(mt.q[m]):''}</td>`).join('')}<td class="n mu-tot"><b>${fmt(sumQ)}</b></td><td></td></tr>
-  <tr class="mu-fu"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (USD)</td>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].USD,'USD')}</td>`).join('')}<td class="n mu-tot"><b>${sumU?'$'+fmtP(sumU):'-'}</b></td><td></td></tr>
-  <tr class="mu-fi"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (IQD)</td>${ms.map(m=>`<td class="n">${muAmountCell(mt.amt[m].IQD,'IQD')}</td>`).join('')}<td class="n mu-tot"><b>${sumI?Math.round(sumI).toLocaleString('en-US'):'-'}</b></td><td></td></tr>`;
-  const table=`<div class="pu-tw"><table class="mu-tbl"><colgroup><col style="width:3.5%"><col style="width:17.5%"><col style="width:11.5%"><col style="width:7.5%">${vcols}<col style="width:8%"><col style="width:7%"></colgroup>
-    <thead><tr><th rowspan="2">No</th><th rowspan="2">품명</th><th rowspan="2">규격</th><th rowspan="2">코드</th><th colspan="12">월별 출고 수량 (${multi?'연도 표기':'1월 ~ 12월'})</th><th rowspan="2" class="mu-tot">12개월 합계</th><th rowspan="2">현재고</th></tr>
-    <tr>${ms.map(m=>`<th>${esc(muColLabel(m,multi))}</th>`).join('')}</tr></thead>
-    <tbody>${rowsHtml||`<tr><td colspan="18" style="text-align:center;color:var(--muted);padding:18px">최근 12개월(${esc(ms[0])} ~ ${esc(ms[ms.length-1])}) 동안 ${esc(partName)} 에 출고(Out) 기록이 있는 자재가 없습니다.</td></tr>`}</tbody>
+    const mcell=ms.map(m=>`<td class="n mu-in">${r.qin[m]?fmt(r.qin[m]):''}</td><td class="n mu-out">${r.qout[m]?fmt(r.qout[m]):''}</td>`).join('');
+    return `<tr><td>${i+1}</td><td class="tl"><b>${tag}${esc(r.it.item)}</b></td><td>${esc(r.it.size)}</td><td class="code">${esc(r.it.code)}</td><td class="n mu-carry">${fmt(r.carry)}</td>${mcell}<td class="n mu-tot mu-toti"><b>${fmt(r.totIn)}</b></td><td class="n mu-tot mu-toto"><b>${fmt(r.totOut)}</b></td><td class="n"><b>${fmt(r.it.stock)}</b></td></tr>`}).join('');
+  const sumIn=ms.reduce((s,m)=>s+mt.qin[m],0), sumOut=ms.reduce((s,m)=>s+mt.qout[m],0), sumU=ms.reduce((s,m)=>s+mt.amt[m].USD,0), sumI=ms.reduce((s,m)=>s+mt.amt[m].IQD,0);
+  const sumCarry=rows.reduce((s,r)=>s+r.carry,0), sumStock=rows.reduce((s,r)=>s+r.it.stock,0), sumEnd=rows.reduce((s,r)=>s+r.endBal,0);
+  const footRows=`<tr class="mu-fq mu-fq-in"><td colspan="4" class="tl">월별 총 합계 · 입고 수량</td><td class="n mu-tot mu-carry">${fmt(sumCarry)}</td>${ms.map(m=>`<td class="n mu-in">${mt.qin[m]?fmt(mt.qin[m]):''}</td><td class="mu-out"></td>`).join('')}<td class="n mu-tot"><b>${fmt(sumIn)}</b></td><td></td><td class="n mu-tot"><b>${fmt(sumStock)}</b></td></tr>
+  <tr class="mu-fq mu-fq-out"><td colspan="4" class="tl">월별 총 합계 · 출고 수량</td><td class="mu-carry"></td>${ms.map(m=>`<td class="mu-in"></td><td class="n mu-out">${mt.qout[m]?fmt(mt.qout[m]):''}</td>`).join('')}<td></td><td class="n mu-tot"><b>${fmt(sumOut)}</b></td><td></td></tr>
+  <tr class="mu-fu"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (USD)</td><td class="mu-carry"></td>${ms.map(m=>`<td class="n" colspan="2">${muAmountCell(mt.amt[m].USD,'USD')}</td>`).join('')}<td></td><td class="n mu-tot"><b>${sumU?'$'+fmtP(sumU):'-'}</b></td><td></td></tr>
+  <tr class="mu-fi"><td colspan="4" class="tl">월별 총 합계 · 출고 금액 (IQD)</td><td class="mu-carry"></td>${ms.map(m=>`<td class="n" colspan="2">${muAmountCell(mt.amt[m].IQD,'IQD')}</td>`).join('')}<td></td><td class="n mu-tot"><b>${sumI?Math.round(sumI).toLocaleString('en-US'):'-'}</b></td><td></td></tr>`;
+  const thTop=`<th rowspan="2">No</th><th rowspan="2">품명</th><th rowspan="2">규격</th><th rowspan="2">코드</th><th rowspan="2" class="mu-carry">이월<br>자재</th>${ms.map(m=>`<th colspan="2" class="mu-mth">${esc(muColLabel(m,multi))}</th>`).join('')}<th rowspan="2" class="mu-tot mu-toti">총 입고</th><th rowspan="2" class="mu-tot mu-toto">총 출고</th><th rowspan="2">현재고</th>`;
+  const thSub=ms.map(m=>`<th class="mu-in">입고</th><th class="mu-out">출고</th>`).join('');
+  const table=`<div class="pu-tw"><table class="mu-tbl"><colgroup><col style="width:2%"><col style="width:12%"><col style="width:7%"><col style="width:5.6%"><col style="width:3.5%">${vcols}<col style="width:3.1%"><col style="width:3.1%"><col style="width:3.1%"></colgroup>
+    <thead><tr>${thTop}</tr><tr>${thSub}</tr></thead>
+    <tbody>${rowsHtml||`<tr><td colspan="32" style="text-align:center;color:var(--muted);padding:18px">최근 12개월(${esc(ms[0])} ~ ${esc(ms[ms.length-1])}) 동안 ${esc(partName)} 에 입고(IN)·출고(Out) 기록이 있는 자재가 없습니다.</td></tr>`}</tbody>
     ${rows.length?`<tfoot>${footRows}</tfoot>`:''}</table></div>`;
-  const foot=`<div class="pu-foot"><span><b>합계</b> · 사용 품목 ${rows.length}종 · 출고 ${totN}건 / ${fmt(totQ)} · 출고금액 ${amtText}</span><small>기준월 ${esc(S.month)} · 최근 12개월 (${esc(ms[0])} ~ ${esc(ms[ms.length-1])}) · 실제 사용(Out) 기준</small></div>`;
+  const foot=`<div class="pu-foot"><span><b>합계</b> · 품목 ${rows.length}종 · 이월 ${fmt(sumCarry)} · 입고 ${fmt(totIn)} · 출고 ${totN}건 / ${fmt(totOut)} · 마감재고 ${fmt(sumEnd)} · 출고금액 ${amtText}</span><small>기준월 ${esc(S.month)} · 최근 12개월 (${esc(ms[0])} ~ ${esc(ms[ms.length-1])}) · 이월 기준일 ${esc(carryDate)} · 이월 매치: ${matchTxt}</small></div>`;
   return `<div class="pu-scroll-hint noprint">← 좌우로 밀면 표 전체가 보입니다 →</div><div class="pu-sheet mu-sheet" id="muSheet">${head}${table}${foot}</div>`;
 }
 
