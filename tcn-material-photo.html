@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f37321">
+<title>BNCP Material Photo · মালামালের ছবি আপলোড · 자재 실물 사진 등록</title>
+<style>
+:root{
+  --brand:#f37321; --brand2:#d9560f; --ink:#16212f; --muted:#6b7a90; --line:#e2e8f1;
+  --bg:#f3f6fb; --card:#fff; --ok:#0b8a5b; --red:#c62d2d; --blue:#1f64c4;
+  --r:16px; --shadow:0 1px 2px rgba(16,36,70,.06),0 6px 18px rgba(16,36,70,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Bengali','Hind Siliguri','Pretendard','Segoe UI',system-ui,-apple-system,'Malgun Gothic',sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;padding-bottom:44px;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* header */
+.top{background:linear-gradient(105deg,#ff6a13 0%,#f45f0e 60%,#e0530b 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 14px;box-shadow:0 6px 20px rgba(224,83,11,.25)}
+.top-in{max-width:680px;margin:0 auto;padding:0 14px}
+.top-row{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.tt{flex:1;min-width:0}
+.tt h1{font-size:18px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .sub{font-size:11.5px;color:#ffeee0;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-seg{flex:none;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.32)}
+.lang-btn{min-width:34px;height:28px;border-radius:999px;color:#fff0e5;font-size:11.5px;font-weight:900;padding:0 8px;line-height:1}
+.lang-btn.on{background:#fff;color:#cf5c10}
+.state{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:#fff;background:rgba(0,0,0,.18);border-radius:999px;padding:5px 11px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+.state i{width:8px;height:8px;border-radius:50%;background:#ffe0a8;flex:none}
+.state.ok i{background:#8ef0b8}
+.state.bad i{background:#ffb3b3}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 15px;box-shadow:var(--shadow);margin-top:12px}
+.lab{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.lab .n{width:24px;height:24px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;flex:none}
+.lab .hd{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.lab .hd .sub{font-size:12px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.lab .cnt{font-size:11.5px;font-weight:800;color:#7a3a06;background:#fff2e4;border:1px solid #f6d3b3;border-radius:999px;padding:2px 9px;white-space:nowrap;flex:none}
+
+.qr-nav{margin-top:12px;border:1.5px solid #f0b27a;background:linear-gradient(135deg,#fff3e3,#ffe9d2);color:#7a3a06;border-radius:13px;padding:9px 12px;font-size:13px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.qr-nav[hidden]{display:none}
+
+/* step 1 */
+.sbox{position:relative;margin-top:10px}
+.sbox input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 42px 0 42px;font-size:16px;background:#fff;outline:0}
+.sbox input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(243,115,33,.16)}
+.sbox .ic{position:absolute;left:13px;top:12px;font-size:18px;pointer-events:none}
+.sbox .clr{position:absolute;right:8px;top:10px;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:15px}
+.fchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+.chip.on{border-color:var(--brand);background:#fff2e9;color:var(--brand2)}
+.chip small{font-weight:800;opacity:.7;margin-left:3px}
+.pchips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.pchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap}
+.pchip .dot{width:8px;height:8px;border-radius:50%}
+.pchip small{font-weight:700;opacity:.6}
+.pchip.on{border-color:#0f172a;background:#0f172a;color:#fff}
+.selbox{margin-top:12px;border:1.5px solid #f7c8a8;background:#fff8f2;border-radius:14px;padding:11px 12px 12px;min-width:0}
+.selbox[hidden]{display:none}
+.sel-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pbadge{display:inline-block;color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.sel-tag{font-size:10.5px;font-weight:900;letter-spacing:.3px;color:#b45309}
+.sbadge{margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.sbadge.done{background:#e7f7ee;color:#0b7a4b;border:1px solid #a9d9bd}
+.sbadge.none{background:#fff;color:#7a8598;border:1px solid var(--line)}
+.sel-name{font-size:18px;font-weight:800;line-height:1.3;margin-top:7px;overflow-wrap:anywhere}
+.sel-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin-top:4px}
+.sel-meta b{color:var(--ink);font-weight:800;overflow-wrap:anywhere}
+.sel-reg{display:flex;gap:10px;align-items:center;margin-top:10px;border-top:1px dashed #f0c9a8;padding-top:9px}
+.sel-reg img{width:74px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff;flex:none}
+.sel-reg .rt{min-width:0;font-size:12px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.sel-reg .rt b{display:block;color:#0b7a4b;font-size:13px}
+.sel-empty{margin-top:12px;border:1.5px dashed #cbd5e1;border-radius:13px;padding:14px 12px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700}
+.sel-empty[hidden]{display:none}
+.list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.row:active{background:#fff4ec}
+.row.cur{border-color:var(--brand);background:#fff4ec}
+.row .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.row .rm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.row .rm b{font-size:14.5px;font-weight:800;overflow-wrap:anywhere}
+.row .rm small{font-size:11.5px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.row .rb{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.row .rb.done{background:#e7f7ee;color:#0b7a4b}
+.row .rb.none{background:#f1f5f9;color:#64748b}
+.more{width:100%;margin-top:9px;min-height:44px;border-radius:12px;border:1.5px dashed #cbd5e1;background:#f8fafc;color:#475569;font-size:13.5px;font-weight:800}
+.more[hidden]{display:none}
+.empty{text-align:center;color:var(--muted);font-size:13.5px;font-weight:700;padding:18px 0}
+
+/* step 2 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.bigbtn{min-height:52px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;padding:0 8px;cursor:pointer;user-select:none;min-width:0}
+.bigbtn.cam{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 5px 14px rgba(243,115,33,.28)}
+.bigbtn:active{opacity:.85}
+.bigbtn span{overflow-wrap:anywhere}
+.prev{margin-top:11px;min-height:150px;border:2px dashed #b6c2d4;border-radius:13px;background:#fbfcfd;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.prev img{display:block;width:100%;max-height:320px;object-fit:contain;background:#0f172a}
+.ph-empty{text-align:center;color:#94a3b8;font-size:13px;font-weight:700;line-height:1.4;padding:18px 8px}
+.ph-empty .ic{font-size:28px;display:block}
+.pmeta{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:12px;color:var(--muted);font-weight:700;min-height:18px}
+.pmeta b{color:var(--ink)}
+.pmeta .ok{color:#0b7a4b}
+.smallrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.smallrow[hidden]{display:none}
+.sbtn{min-height:40px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:800;color:#334155}
+.sbtn[hidden]{display:none}
+.regphoto{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;padding:9px 10px;display:flex;gap:10px;align-items:center}
+.regphoto[hidden]{display:none}
+.regphoto img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#fff;flex:none}
+.regphoto .rt{min-width:0;font-size:12px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.regphoto .rt b{display:block;color:#0b7a4b;font-size:13px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+
+/* step 3 */
+.flab{display:block;font-size:13px;font-weight:800;color:#3e4b5d;margin-top:11px}
+.field{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 13px;font-size:16px;background:#fff;margin-top:6px;outline:0}
+.field:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(243,115,33,.16)}
+.checkrow{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer}
+.checkrow input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+.checkrow span{min-width:0;overflow-wrap:anywhere}
+.send{width:100%;min-height:56px;border-radius:14px;background:var(--brand);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;box-shadow:0 6px 18px rgba(243,115,33,.32)}
+.send[disabled]{opacity:.55;box-shadow:none}
+.send .sp{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:none;flex:none}
+.send.busy .sp{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.msg{display:none;margin-top:10px;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;font-weight:700;overflow-wrap:anywhere}
+.msg.on{display:block}
+.msg.err{background:#fdecec;color:#8f2020;border:1px solid #f6c9c9}
+.sentbox{display:none;margin-top:11px;border:1.5px solid #a9d9bd;background:#f2fbf6;border-radius:13px;padding:11px 12px}
+.sentbox.on{display:block}
+.sentbox b{display:block;font-size:14.5px;color:#0b7a4b}
+.sentbox .st{font-size:12.5px;color:#3d5a4b;margin-top:2px;overflow-wrap:anywhere}
+.sentbox .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.foot{text-align:center;color:var(--muted);font-size:11.5px;margin:16px 0 6px;line-height:1.5;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;border-radius:999px;padding:10px 18px;box-shadow:0 8px 26px rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:.22s;z-index:200;max-width:92vw;text-align:center;overflow-wrap:anywhere}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:430px){
+  .wrap,.top-in{padding:0 10px}
+  .tt h1{font-size:15.5px}
+  .tt .sub{font-size:10.5px}
+  .lang-btn{min-width:30px;padding:0 6px;font-size:11px}
+  .bigbtn{font-size:14px}
+  .card{padding:13px 12px 14px}
+}
+@media (min-width:900px){
+  .wrap{max-width:760px}
+  .top-in{max-width:760px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in top-row">
+    <div class="logo">BNCP</div>
+    <div class="tt">
+      <h1 id="hTitle">মালামালের ছবি আপলোড</h1>
+      <div class="sub" id="hSub">বিসমায়াহ ক্যাম্প · রক্ষণাবেক্ষণ</div>
+    </div>
+    <div class="lang-seg" id="langSeg" role="group" aria-label="Language / ভাষা / 언어">
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-btn on" data-lang="bn" aria-pressed="true">BN</button>
+      <button type="button" class="lang-btn" data-lang="kr" aria-pressed="false">KR</button>
+    </div>
+  </div>
+  <div class="top-in">
+    <div class="state" id="netState"><i></i><span id="netTxt">…</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="qr-nav" id="qrNav" role="status" hidden></div>
+
+  <section class="card" id="step1">
+    <div class="lab"><span class="n">1</span><span class="hd"><b id="t1"></b><span class="sub" id="t1s"></span></span><span class="cnt" id="cntAll"></span></div>
+
+    <div class="sbox">
+      <span class="ic">🔍</span>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="clr" id="qClear" aria-label="clear" hidden>✕</button>
+    </div>
+
+    <div class="fchips" id="photoChips"></div>
+    <div class="pchips" id="partChips"></div>
+
+    <div class="selbox" id="selCard" hidden></div>
+    <div class="sel-empty" id="selEmpty"></div>
+
+    <div class="list" id="list"></div>
+    <button type="button" class="more" id="more" hidden></button>
+  </section>
+
+  <section class="card" id="step2">
+    <div class="lab"><span class="n">2</span><span class="hd"><b id="t2"></b><span class="sub" id="t2s"></span></span></div>
+    <input type="file" id="camIn" class="vh" accept="image/*" capture="environment">
+    <input type="file" id="galIn" class="vh" accept="image/*">
+    <div class="two">
+      <label class="bigbtn cam" for="camIn"><span>📷</span><span id="camLab"></span></label>
+      <label class="bigbtn" for="galIn"><span>🖼</span><span id="galLab"></span></label>
+    </div>
+    <div class="hint" id="t2hint"></div>
+    <div class="prev" id="photoPrev"></div>
+    <div class="pmeta" id="photoMeta"></div>
+    <div class="smallrow" id="smallRow" hidden>
+      <button type="button" class="sbtn" id="btnRetake" hidden></button>
+      <button type="button" class="sbtn" id="btnClear" hidden></button>
+    </div>
+    <div class="regphoto" id="regPhotoBox" hidden></div>
+  </section>
+
+  <section class="card" id="step3">
+    <div class="lab"><span class="n">3</span><span class="hd"><b id="t3"></b><span class="sub" id="t3s"></span></span></div>
+    <label class="flab" for="uploader" id="uploaderLab"></label>
+    <input class="field" id="uploader" type="text" maxlength="40" autocomplete="name">
+    <label class="checkrow"><input type="checkbox" id="autoNext" checked><span id="autoNextTxt"></span></label>
+    <button type="button" class="send" id="btnSend"><span class="sp"></span><span id="sendTx"></span></button>
+    <div class="msg" id="sendMsg" role="alert"></div>
+    <div class="sentbox" id="sentBox">
+      <div id="sentTxt"></div>
+      <div class="btns">
+        <button type="button" class="sbtn" id="btnNext"></button>
+        <button type="button" class="sbtn" id="btnAgain"></button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot" id="footTxt">BNCP Camp Maintenance · Material Photo Upload (TCN)</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==================================================================
+   BNCP 작업자 자재 실물 사진 업로더 — tcn-material-photo.html
+   ① QR(또는 코드·명칭·규격 검색) → ② 📷 사진 찍기(자동 1000px·JPEG 0.72) → ③ 전송
+   - 구글 시트 웹 앱(Code.gs)의 doGet(action=all · action=listItemPhotos) /
+     doPost(action=uploadItemPhoto) 사용. 관리자 비밀번호가 필요 없는 작업자용 페이지입니다.
+   - 내장 스냅샷(779건)으로 오프라인에서도 목록을 열 수 있고, 인터넷이 되면 라이브 목록으로 갱신합니다.
+   ================================================================== */
+(function () {
+  'use strict';
+  var SNAP = {"asOf":"2026-12-26 18:51","generatedAt":"2026-12-26 19:04:30","excludedCount":1,"urlBase":"https://deadlift1114.github.io/maintenance-inventory/worker-input.html","items":[["Electric","5060040010","Fluorescent Lamp","36W"],["Electric","5060040009","Fluorescent Lamp","18W"],["Electric","5060040007","Energy Lamp(White)","11W"],["Electric","5060230001","LED Down Light","20W"],["Electric","8022350046","LED Light Fixture","MODI, 25W, D230,260V"],["Electric","5061000028","LED CEILING Light","24W (JUNON)"],["Electric","5060280001","Outdoor LED Lighting Devices","AC220V, 50W, White Light"],["Electric","5060090004","Heating Lamp","HQI-E CL 100W/NDL-100"],["Electric","","Heating Lamp","28W"],["Electric","","Heating Lamp","60W"],["Electric","5060080009","Flood Light Lamp(Metal Type)","250W"],["Electric","","Metal-halide lamp","160W"],["Electric","5060120003","Metal Halide Lamp","400w,  Work on Aswitched System"],["Electric","","Metal-halide lamp","1000W"],["Electric","5060300002","Streetlamp Ballast","250W"],["Electric","5060300003","Flood light Ballast","400W"],["Electric","5060300004","Streetlamp Ballast","1000W"],["Electric","5060010002","Ignitor","1000W"],["Electric","5060010001","Ignitor","400W"],["Electric","","Double Light (Set)","36W"],["Electric","","Single Light (Set)","36W"],["Electric","5060040006","Energy Lamp(White)","18W"],["Electric","","Water probe light (Set)","36W"],["Electric","5060300017","Ballast","36*2W"],["Electric","8022010075","Ballast","36*1W"],["Electric","5060170002","Sensor Light","11w Pin type"],["Electric","8022010628","Photocontrol","105 to 305VAC"],["Electric","AATAYM0066","TIMER ELECTRONICS","MESH-7 (AYMAK)"],["Electric","5050020005","One Gang One switch","10A"],["Electric","5050020033","Switch","2way ,2Gang"],["Electric","5050020032","One Gang Switch","250V, 15A ,1Gang"],["Electric","5050020035","Switch","3way,1Gang"],["Electric","AAXCON2258","Economy lamp","OSRAM DULUX D/E 26W/G24Q-3"],["Electric","","U-Lamp (Old one)","36W"],["Electric","5060570017","Master Led Panel Light","80W (60cm*60cm)- Origin: China"],["Electric","5060570016","Philips Led Panel Light","40W (60cm*60cm)"],["Electric","8022010522","Exhaust FAN","150mm X 150 mm"],["Electric","AAXCON1553","EXHAUST FAN","SAMPLE (250mm)"],["Electric","4100160002","Exhaust Seel Fan (New)","400mm"],["Electric","","Sauna Light Box","18W"],["Electric","5060330001","Emergency Light","BG-108LC 20W"],["Electric","5060080004","Flood Light Lamp (White)","400W"],["Electric","","Street Light Head","250W"],["Electric","8022010505","U-TV Cable","Box"],["Electric","5061000001","Security light","Ball cover"],["Electric","8020980004","Electric Socket & Plug","16A Waterproof,2PIN,2hole"],["Electric","5020030003","2-Pin Double Socket","16A"],["Electric","5020200003","Concent (Outlet)","3pole 16A"],["Electric","8020980005","3-Pin Single Socket","15A"],["Electric","","3-Pin Single Socket (Box)",""],["Electric","8022010219","Plug Switch","3P/Double"],["Electric","","3-Pin Double Socket","Box"],["Electric","","3-Pin Double Socket (Fbt Type)",""],["Electric","","2-Pin 4-Gang Socket",""],["Electric","5020030001","Multi Socket","3 Hole"],["Electric","","Industrial Socket (4-Pin)",""],["Electric","5060290002","Lighting Socket holder","Small"],["Electric","5060290001","Lighting Soket holder","Big"],["Electric","","Neutral Busbar",""],["Electric","8022010493","Indicator Lamp(Integrated LED)","ABB, D20mm, 230V AC, Type C IEC 60947-5"],["Electric","","Steel Base Channel",""],["Electric","8020630062","Electric Cable (Black Color)","KSA 1.5㎟, 1C"],["Electric","8020630062","Electric Cable (Yellow Color)","KSA 1.5㎟, 1C"],["Electric","","Electric Cable (Red Color)","1C-2.5mm (Roll)"],["Electric","","Electric Cable (Black Color)","1C-4mm (Roll)"],["Electric","","Electric Cable (Grae Color)","1C-2.5mm (Roll)"],["Electric","","Electric Cable (Black Color)","1C-6mm  (45miter)"],["Electric","","Electric Cable (Red Color)","1C-10mm  (25miter)"],["Electric","","Electric Cable (Black Color)","1C-10mm  (50miter)"],["Electric","","Electric Cable (Yellow Color)","1C-10mm  (30miter)"],["Electric","5010380141","Electric Cable (Red Color)","1C-16mm  (30miter)"],["Electric","8020630003","Electric Cable","CV 2.5 SQ, 3C"],["Electric","8020630060","Electric Cable","CV 4SQ - 5C"],["Electric","8022010185","TV Cable","Roll"],["Electric","AXOTLC0015","STEEL WIRE ROPE","Ø8mm×100m"],["Electric","","Magnetic Contactor","18A/3P"],["Electric","5050120002","Magnetic Contactor","32A/3P"],["Electric","","Connector (Office Light Set)",""],["Electric","","Femalr Connevtor","Box"],["Electric","9012100003","Cable Tie","100m"],["Electric","5050020037","Switch","3 Gang"],["Electric","8020120015","PVC Tape","Red"],["Electric","8020120016","PVC Tape","Yellow"],["Electric","8020120014","PVC Tape","Blue"],["Electric","8020120013","PVC Tape","Black"],["Electric","","Busbar Kit","125A"],["Electric","","Busbar Kit","250A"],["Electric","","Heating Tube (Red Color)","16*8 (Roll)"],["Electric","","Heating Tube (Yellow Color)","16*8 (Roll)"],["Electric","","Heating Tube (Black Color)","16*8 (Roll)"],["Electric","","Heating Tube (Red Color)","8*4 (Roll)"],["Electric","","Heating Tube (Yellow Color)","8*4 (Roll)"],["Electric","","Heating Tube (Blue Color)","8*4 (Roll)"],["Electric","","Heating Tube (Yellow Color)","30*15 (Roll)"],["Electric","","Heating Tube (Blue Color)","30*15 (Roll)"],["Electric","","Heating Tube (Black Color)","30*15 (Roll)"],["Electric","","Heating Tube (Black Color)","30*17.5 (Roll)"],["Electric","","Heating Tube (Red Color)","25*12.5 (Roll)"],["Electric","","Heating Tube (Yellow Color)","25*12.5 (Roll)"],["Electric","","Heating Tube (Blue Color)","25*12.5 (Roll)"],["Electric","","Heating Tube (Black Color)","25*12.5 (Roll)"],["Electric","","TV Multi Connector Box Charger",""],["Electric","5080080009","TV Antenna LNB",""],["Electric","","MCB","63A/3P"],["Electric","5050110010","ELB(RCB)","32A 2Pole"],["Electric","","MCB","125A/3P"],["Electric","5050110007","RCB","63A 4Pole"],["Electric","","RCB","40A/4P"],["Electric","5050050016","MCCB","250A 4 Pole"],["Electric","5050170041","MCCB","160A/4P"],["Electric","5100030002","MCCB","100A, 4C"],["Electric","5100030004","MCCB","100A, 3C"],["Electric","5020180003","Inlet Plug","220V"],["Electric","","MCB (Old)","10A/1P"],["Electric","5050050001","MCB","16A/1p"],["Electric","5050050002","MCB","25A Single Pole"],["Electric","","MCB (Old)","16A/3P"],["Electric","5050050007","MCB","25A Triple Pole"],["Electric","","MCB (Old)","40A/3P"],["Electric","5050050010","MCB (Old)","63A/3P"],["Electric","","MCCB (Old)","80A/3P"],["Electric","","MCCB (Old)","75A/4P"],["Electric","","MCCB (Old)","250A 4 Pole"],["Electric","","MCCB (Old)","320A/4P"],["Electric","","MCCB (Old)","400A/4P"],["Electric","","MCCB (Old)","630A/4P"],["Electric","","MCCB (Old)","800A/4P"],["Electric","","MCCB (Old)","1250A/3P"],["Electric","5050110004","ELB (RCB)","25A 4Pole"],["Electric","5050110005","ELB (RCB)","32A 4Pole"],["Electric","","RCB (Old)","40A/4P"],["Electric","5050110007","RCB","63A 4Pole"],["Electric","5050110008","ELB (RCB)","80A 4Pole"],["Electric","","Toilet Light set(Old)","11/18W"],["Electric","","Sun Light set(Old)","1000W"],["Electric","5010380244","0.6/1kV AL/XLPE/PVC Cable(Temporary)","2C X 6㎟"],["Electric","","TV Antinna",""],["Electric","8020630020","Electric Cable","CV 10SQ-4C"],["Electric","5020010005","Terminal Lug","10mm"],["Electric","5020010035","Terminal Lug","240mm"],["Electric","5010380129","0.6/kv GV CABLE","240㎟"],["Electric","9013590001","Signal Lamp","Red"],["Electric","9013590002","Signal Lamp","Yellow"],["Electric","9013590003","Signal Lamp","Green"],["Electric","","Capacitor","25μ"],["Electric","9011870010","Tool best","Free Size"],["Electric","","TV Setup box",""],["Electric","5060440033","Ligting fxiture","400W"],["Electric","","MCB","20A/2P"],["Electric","5050110014","RCB","16A/2P"],["Electric","","Inclosed disconnect switch","32A/4P"],["Electric","","Single core electric cable","1.5mm"],["Electric","","Fuse","2A"],["Electric","","Fuse Holder","2A"],["Electric","8020630066","Electric Cable","CV 4SQ - 3C"],["Electric","5110030025","Cable twister",""],["Electric","","Joint box","(90*90)mm"],["Electric","AAXCON2381","Comb Busher","3P,63A,18mm Pitch"],["Electric","5020010006","Terminal Lug","16mm"],["Electric","AAXCON2380","Ferrule Crimping Tool","0.25~6.0SQ"],["Electric","","Joint box","(100*100*60)"],["Electric","","Push Switch","1-Gang"],["Electric","5050340001","Impulse Relay","16A"],["Electric","8020630065","Electric Cable","CV 2.5SQ - 5C"],["Electric","8020630023","Electric Cable","CV 35SQ - 4C"],["Electric","5020010028","Terminal lug","35mm"],["Electric","5020030002","2-Pin Single socket","16A"],["Electric","","LED Light","12W"],["Electric","","LED Light","12W"],["Electric","2020650016","Grounding Rod","D14*H1,000"],["Electric","5020040002","TV cable Coupling",""],["Electric","","Royel bolt(U-Type)","15m"],["Electric","5100030002","RCB","100A/4P"],["Electric","7060190133","Soldering  Sucker",""],["Electric","5050050028","MCB","25A 4 Pole"],["Electric","7131940001","Voltage Tester","140mm"],["Electric","7120380010","Screw Driver (-)","3.3mm x 200mm"],["Electric","AAXCON0860","GRINDING MACHINE","4\" DEWALT"],["Electric","8020630021","Elctric cable","CV 16SQ - 4C"],["Electric","4100160001","Exhaust Seel Fan (New)","300mm"],["Electric","7131900002","Multi tester","600V"],["Electric","5020010018","Terminal Lug(Y type)","2.5SQ"],["Electric","","MCCB","100A/4p"],["Electric","5050120002","MCB","32A/3P"],["Electric","","Battery Drill",""],["Electric","2020650017","Grounding Rod Connector","D14"],["Electric","5050020027","Enclosed Disconnect Switch","16~32A"],["Electric","5020090004","Round connector","2.5mm"],["Electric","5020090001","Round connector","4mm"],["Electric","5020090002","Round connector","6mm"],["Electric","8010290033","Wire rope clip (U-Type bolt)","for 8mm wire"],["Electric","7090070002","Grinding machine","4\" (Dewalt), Battery Type"],["Electric","","MCB","32A/4P"],["Electric","","Elctric cable","35mm4core"],["Electric","8020630027","Electric Cable","CV 120SQ - 4C"],["Electric","5020010032","Terminal Lug(O type)","120SQ"],["Electric","AAXCON2372","Pen hole terminal","E1508/1.5SQ/8mm"],["Electric","AAXCON2373","Pen hole terminal","E2508/2.5SQ/8mm"],["Electric","AAXCON2374","Pen hole terminal","E4010/4SQ/10mm"],["Electric","AAXCON2375","Pen hole terminal","E6012/6SQ/12mm"],["Electric","AAXCON2376","Pen hole terminal","TE1508/1.5SQ/8mm"],["Electric","AAXCON2377","Pen hole terminal","TE2508/2.5SQ/10mm"],["Electric","AAXCON2378","Pen hole terminal","TE4010/4SQ/12mm"],["Electric","AAXCON2379","Pen hole terminal","TE6012/6SQ/14mm"],["Electric","5020090004","Wire Connector","2.5mm"],["Electric","5020090002","Wire Connector","6mm"],["Electric","5020090002","Wire Connector","4mm"],["Plumber","4080660005","PPR Cap","D25"],["Plumber","4080660004","PPR Cap","D20"],["Plumber","4080640034","PPR Clamp","D25"],["Plumber","4080660033","PPR Tee","D25"],["Plumber","4080621049","PPR Female Threaded Tee","D20*1/2\""],["Plumber","4080620005","PPR Valve","D20"],["Plumber","4080620125","PPR Valve","D32"],["Plumber","4080621012","PPR Elbow 90⁰","D40"],["Plumber","4080620105","PPR Socket","D63, PN16"],["Plumber","","PPR Tee","D63, PN16"],["Plumber","4080660041","PPR Tee","D50"],["Plumber","4080621009","PPR Elbow 90⁰","D20"],["Plumber","","PPR Female Adapter","D20"],["Plumber","4080620028","PPR Elbow 90⁰","D32"],["Plumber","4080621173","PPR Reducer","D40*20"],["Plumber","4080621010","PPR Elbow 90⁰","D25"],["Plumber","4080620030","PPR Elbow 90⁰","D75"],["Plumber","4080621143","PPR Reducer","D50*32"],["Plumber","4080621072","PPR Socket","D40"],["Plumber","4080621038","PPR Reducer","D50*40"],["Plumber","4080621039","PPR Reducer","D63*32"],["Plumber","4080621036","PPR REDUCER","D40*32"],["Plumber","4080660043","PPR Female Thread Tee","D32×3/4”"],["Plumber","","PPR Female Adapter","D32*25"],["Plumber","4080660009","PPR Female Elbow 90⁰","D25 x 1/2"],["Plumber","4080640034","PPR Clamp","D20"],["Plumber","4080621042","PPR REDUCER","D75*63"],["Plumber","4080620099","PPR Tee","D32*D25"],["Plumber","4080621101","PPR Stop Ball Valve (PN 16)","D50"],["Plumber","","PPR  Female Adapter","D25"],["Plumber","4080621071","PPR Socket","D32"],["Plumber","4080620035","PPR Tee","D40"],["Plumber","","PPR Female Tee","D32"],["Plumber","","PPR Female Tee","D32*20"],["Plumber","4080620020","PPR PIPE","PN16, D20"],["Plumber","4080660036","PPR Reducer","D32 x D20"],["Plumber","4080620011","PPR Valve","D25"],["Plumber","4080620097","PPR Tee","D25*D20"],["Plumber","4080621035","PPR Reducer","D40*25"],["Plumber","4080620010","PPR Reducer","D25/20"],["Plumber","4080621088","PPR Elbow 90⁰","D50"],["Plumber","4080621067","PPR Stop Ball Valve (PN 16)","D40"],["Plumber","4080620047","PPR Reducer","D32*25"],["Plumber","4080621050","PPR Female Thread Tee","D25*1/2\""],["Plumber","4080621040","PPR Reducer","D63*50"],["Plumber","4080621056","PPR Female Socket","D25*1/2\""],["Plumber","4080620003","PPR Male Socket","D20"],["Plumber","","PVC Cap","size ??"],["Plumber","4080030001","PVC Socket","D50mm"],["Plumber","4080620032","PPR Tee","D20"],["Plumber","4080621071","PPR Male Socket","D32"],["Plumber","4080621195","PPR Tee","D63*D32"],["Plumber","4080621198","PPR Male Socket","D50"],["Plumber","4080621072","PPR Male Socket","D40"],["Plumber","","PPR Male Socket","D63, PN16"],["Plumber","4080621194","PPR Female Socket","D63*1 1/2"],["Plumber","","PPT Tee","D75"],["Plumber","4080621037","PPR Reducer","D50*25"],["Plumber","4080621156","PPR Reducer","D63*40"],["Plumber","4080621035","PPR Reducer","D40*25"],["Plumber","4080621070","PPR Socket","D25"],["Plumber","4080620009","PPR Socket","D20"],["Plumber","4080620100","PPR ADAPTER(C*F) - FEMALE SOCKET","D25"],["Plumber","","PPR Socket","D90"],["Plumber","4080620106","PPR Socket","D75 , PN16"],["Plumber","","PPT Tee","D90"],["Plumber","","PPR Elbow 90⁰","D90"],["Plumber","4080651146","HDPE Electric Socket","D140, Moulded Type"],["Plumber","4080651141","HDPE Electric Socket","D160, Moulded Type"],["Plumber","4080651016","HDPE Electric Socket","D110, Moulded Type"],["Plumber","4080651110","HDPE Electric Socket","D125, Moulded Type"],["Plumber","4080651112","HDPE Electric Socket","D180, Moulded Type"],["Plumber","4080651111","HDPE Electric Socket","D200, Moulded Type"],["Plumber","4080651017","HDPE Electric Socket","D225, Moulded Type"],["Plumber","4080651018","HDPE Electric Socket","D250, Moulded Type"],["Plumber","4080651147","HDPE Electric Socket","D=280, PN=16bar, SDR=11, PE=100"],["Plumber","","HDPE Electric Socket","D300, Moulded Type"],["Plumber","","HDPE Flange & Adaptor","D250"],["Plumber","4080651069","HDPE Flange & Adaptor","D225"],["Plumber","2020080232","HDPE Flange & Adaptor","D200, Including Bolt & Gasket"],["Plumber","2020080077","HDPE Flange & Adaptor","D180"],["Plumber","","HDPE Flange & Adaptor","D160"],["Plumber","2020080014","HDPE Flange Adaptor","D140"],["Plumber","2020080233","HDPE Flange & Adaptor","D125, Including Bolt & Gasket"],["Plumber","2020080271","HDPE Flange & Adaptor","D110, Including Bolt & Gasket"],["Plumber","","HDPE Flange & Adaptor","D90"],["Plumber","","HDPE Flange & Adaptor","D75"],["Plumber","","HDPE Flange & Adaptor","D63"],["Plumber","","HDPE Cap","D125*D100"],["Plumber","","HDPE Reducer","D110*D80"],["Plumber","","HDPE Reducer","D180*D140"],["Plumber","","HDPE Reducer","D160*D110"],["Plumber","","HDPE Reducer","D250*D90"],["Plumber","","HDPE Reducer","D250*D160"],["Plumber","2020080073","HDPE Reducer","D125 x D110"],["Plumber","4080651015","HDPE Electric Socket","D90, Moulded Type"],["Plumber","4080651143","HDPE Electric Socket","D75"],["Plumber","2020080608","HDPE PIPE","PN16 D140"],["Plumber","4080651149","HDPE Electric Socket","D63"],["Plumber","2020080123","HDPE Reducer","D125XD140"],["Plumber","","HDPE Reducer","D110XD140"],["Plumber","2020080433","HDPE Reducer","PN16, D225 * D200"],["Plumber","","HDPE Reducer","D63*D110"],["Plumber","","HDPE Reducer","D75*D110"],["Plumber","4080651042","HDPE Reducer","D110*90, Moulded Type"],["Plumber","2020080511","HDPE Reducer","75A*63A"],["Plumber","2020080044","HDPE Reducer","D90xD63"],["Plumber","2020080329","HDPE Reducer","PN10, D63x50"],["Plumber","","HDPE End Cap","D110"],["Plumber","2020080564","HDPE Elbow 90⁰","D125"],["Plumber","","HDPE Elbow 90⁰","D140"],["Plumber","","HDPE Elbow 90⁰","D110"],["Plumber","2020080219","HDPE PIPE","D50x4.6mm , PN16"],["Plumber","","HDPE Elbow 90⁰","D63"],["Plumber","","HDPE Elbow 90⁰","D90"],["Plumber","2020080587","HDPE Tee","D90X90X90"],["Plumber","","HDPE Tee","D75"],["Plumber","2020080035","HDPE Tee","D110"],["Plumber","3410040107","Shower Tray","900mm*900mm*150mm"],["Plumber","","HDPE Electric Socket","D32"],["Plumber","","Coupler(Y type)","D63"],["Plumber","","PVC Coupler","D75"],["Plumber","","PVC Coupler","D50"],["Plumber","","PVC Cap","D50"],["Plumber","4080281006","PVC ELBOW","D50"],["Plumber","2020080368","HDPE Compression Fittings","D50"],["Plumber","","HDPE Flange","D63"],["Plumber","","HDPE Flange","D140"],["Plumber","","HDPE Flange","D150"],["Plumber","7070090004","Motorcycle","Tricycle"],["Plumber","2020080233","HDPE Flange","D125, Including Bolt & Gasket"],["Plumber","","HDPE Flange","D250"],["Plumber","4080651069","HDPE Flange & Adaptor","D225"],["Plumber","2020080077","HDPE Flange","D180"],["Plumber","4080620057","PPR FEMALE THREADED ELBOW","D20x 1/2\""],["Plumber","","HDPE Flange","D50"],["Plumber","","HDPE Flange","D63"],["Plumber","2020080603","HDPE Clamp","D200"],["Plumber","2020080604","HDPE Clamp","D250"],["Plumber","2020080605","HDPE Clamp","D110"],["Plumber","2020080606","HDPE Clamp","D140"],["Plumber","","HDPE  Flange","D50"],["Plumber","AAXCON2368","Water Heater Flexible Pipe","⌀1/2' x 400 mm"],["Plumber","4010031087","Shower Faucet","Standing Type-(1805 S)"],["Plumber","4010031027","Basin Mixer","KLC-1000"],["Plumber","4010031037","Water Tap (Vickook)","D15"],["Plumber","8020220003","Pressure Washer Spray Gun","General"],["Plumber","4010031051","Shower Hose","L1m"],["Plumber","4010031024","Angle Valve","1/2\" x 3/8\""],["Plumber","4090050034","Ball Valve","1/2\""],["Plumber","8020120037","PTFE Thread Seal Tape","W:19mm x L:30m"],["Plumber","4090160001","Ball Tap","STS, D15"],["Plumber","3330070246","Toilet tank Flush set","Push-button, bottom entry 1/2' Inlet"],["Plumber","4050131011","Water Heater Coil","250V/2Kw, ARISTON"],["Plumber","4090201033","Heater safety valve","1/2\""],["Plumber","4010030015","Flexible Hose","1/2\" x 1 1/2\" (Rull)"],["Plumber","5020120011","Connector","25mm"],["Plumber","4010060001","Basin Hose Pipe",""],["Plumber","2020080602","HDPE Elbow 45⁰","D75"],["Plumber","8020500004","Silicone Sealant","White, 300mm"],["Plumber","8022010430","shower head","3/4 inch"],["Plumber","AAXCON2231","NIPPLE","1½\" (Steel)"],["Plumber","8021440004","V-Belt ( duct Fan, Laundry)","9.5*1400La / SPZ 1387Lw"],["Plumber","6010020011","Fire Hose","3in, 30M"],["Plumber","4050130002","ELECTRIC WATER HEATER","80LIT, 3KW, Include the Safety Valve"],["Plumber","4050130004","Water Heater","REMTA, 50L (Old)"],["Plumber","","Water Heater","REMTA, 80L (New)"],["Plumber","4050130004","ELECTRIC WATER HEATER","50LIT (Ariston)"],["Plumber","4050130004","Water Heater","ONAX, 50L (New)"],["Plumber","4010011020","Bidet machine","General"],["Plumber","4010031047","Wash basin faucet","Mixed type"],["Plumber","","Wash basin faucet (VIP)","Mixed type"],["Plumber","","HDPE Tee","D75*32"],["Plumber","","HDPE Tee","D75*63"],["Plumber","","HDPE Tee","D90*75"],["Plumber","","HDPE Tee","D90*40"],["Plumber","","HDPE Elbow 90⁰","D63"],["Plumber","2020080057","HDPE Elbow 90⁰","D90"],["Plumber","2020080384","HDPE Elbow 90⁰","D75"],["Plumber","","HDPE Tee","D90*32"],["Plumber","","HDPE Tee","D90*50"],["Plumber","","HDPE Tee","D110*50"],["Plumber","2020080587","HDPE Tee Compression","D90X90X90"],["Plumber","","HDPE Tee","D110*90"],["Plumber","","HDPE Tee","D110*75"],["Plumber","","HDPE Tee","D90*63"],["Plumber","","HDPE Tee","D140*125"],["Plumber","","HDPE Tee","D250*200"],["Plumber","","HDPE Tee","D200*125"],["Plumber","","HDPE Tee","D225*125"],["Plumber","","HDPE Tee","D225"],["Plumber","","HDPE Tee","D250"],["Plumber","","HDPE Tee","D160*125"],["Plumber","2020080114","HDPE Tee","D140"],["Plumber","","HDPE Tee","D250*125"],["Plumber","","HDPE Elbow 90⁰","D160"],["Plumber","2020080119","HDPE Elbow 90⁰","D180"],["Plumber","2020080360","HDPE Elbow 90⁰","D315"],["Plumber","","HDPE 4T","D180"],["Plumber","2020080037","HDPE Tee","D160"],["Plumber","2020080035","HDPE Tee","D110"],["Plumber","2020080038","HDPE Tee","D180"],["Plumber","4080651014","HDPE ELECTRIC SOCKET","D40, Moulded Type"],["Plumber","2020080607","HDPE Clamp","D225"],["Plumber","","HDPE Electric Socket","D25"],["Plumber","","HDPE Electric Socket","D20"],["Plumber","4090010015","HDPE Gate Valve","DN 300mm"],["Plumber","7120530012","Jigsaw Blade","Dewalt,L203mm, wood & metal"],["Plumber","4080660007","PPR Female Elbow 90⁰","D20 x 1/2"],["Plumber","8022340019","Motorcycle Tire & Tube","5.00-12"],["Plumber","","PPR Female tee","D20*1/2\""],["Plumber","4080651148","HDPE Electric Socket","D50"],["Plumber","","HDPE Electric Socket (Male)","D63"],["Plumber","","HDPE Electric Socket (Male)","D50"],["Plumber","","HDPE Electric Socket (Male)","D40"],["Plumber","","HDPE Electric Socket (Male)","D32"],["Plumber","","HDPE Electric Socket (Male)","D25"],["Plumber","","HDPE Electric Socket (Male)","D20"],["Plumber","","HDPE Electric Socket (Male) short Pipe","D32"],["Plumber","","HDPE Tee Socket","D25"],["Plumber","","HDPE Tee Socket","D50"],["Plumber","","HDPE Tee Socket","D20"],["Plumber","","HDPE Elbow 90⁰","D20"],["Plumber","","HDPE Elbow 90⁰","D25"],["Plumber","","HDPE Elbow 90⁰","D40"],["Plumber","","HDPE Elbow 90⁰","D63"],["Plumber","","HDPE Tee","D32"],["Plumber","","HDPE Cap","D20"],["Plumber","","HDPE Cap","D32"],["Plumber","","HDPE Cap","D40"],["Plumber","","HDPE Cap","D50"],["Plumber","","HDPE Cap","D60"],["Plumber","","HDPE Cap","D63"],["Plumber","","HDPE Cap","D75"],["Plumber","","HDPE Cap","D90"],["Plumber","","HDPE Cap","D125"],["Plumber","","HDPE Cap","D160"],["Plumber","","HDPE Cap","D180"],["Plumber","","HDPE Cap","D200"],["Plumber","","HDPE Cap","D225"],["Plumber","","HDPE Flange","D63"],["Plumber","","HDPE Flange","D75"],["Plumber","2020080233","HDPE Flange","D125, Including Bolt & Gasket"],["Plumber","2020080444","HDPE Flange & Adaptor","D225"],["Plumber","","HDPE Flange","D90"],["Plumber","","HDPE Flange","D140"],["Plumber","","Dry machine Belt","B-97"],["Plumber","4080651069","HDPE Flange","D225"],["Plumber","2020080390","HDPE Flange","D280"],["Plumber","","HDPE Reducer","D90*25"],["Plumber","2020080044","HDPE Reducer","D90xD63"],["Plumber","","HDPE Reducer","D75*32"],["Plumber","","HDPE Reducer","D75*40"],["Plumber","","HDPE Reducer","D90*75"],["Plumber","4080651125","HDPE Adapter","280mm"],["Plumber","","HDPE Reducer","D110*75"],["Plumber","","HDPE Reducer","D160*110"],["Plumber","","HDPE Reducer","D180*125"],["Plumber","","HDPE Reducer","D200*140"],["Plumber","","HDPE Reducer","D200*90"],["Plumber","","HDPE Reducer","D315*160"],["Plumber","2020080433","HDPE Reducer","PN16, D225 * D200"],["Plumber","","PVC ELBOW","D75"],["Plumber","4080281003","PVC ELBOW","D110"],["Plumber","","PVC Flange Adapter","160mm"],["Plumber","4080281089","PVC Flange Adapter","110mm"],["Plumber","","PVC Flange Adapter","80mm"],["Plumber","","PVC Flange Adapter","40mm"],["Plumber","2020020017","UPVC Socket","D50"],["Plumber","4080330023","PVC socket","110mm"],["Plumber","","PVC Y-Socket","D50"],["Plumber","","PVC Y-Socket","D110"],["Plumber","","PVC Tee","D110"],["Plumber","","PVC 4T","D110"],["Plumber","","PVC Cap","110mm"],["Plumber","","PVC Y-Socket","D160"],["Plumber","","PVC Y-Socket","D110"],["Plumber","2020020446","HDPE Flange & Adaptor","D280"],["Plumber","4080621072","PPR Socket","D50"],["Plumber","8021440066","V-Belt","(9.5*950)mm"],["Plumber","4080660001","PPR Cross over","D20"],["Plumber","4080660002","PPR Cross over","D25"],["Plumber","4080660003","PPR Cross over","D32"],["Plumber","","PPR Cross over","D40"],["Plumber","4080620117","PPR ADAPTER(C*M) - MALE SOCKET","D25"],["Plumber","","Basin Hose Pipe (VIP)",""],["Plumber","","Drain Line Mashe (Net)",""],["Plumber","","Urine Drain Line Valve",""],["Plumber","4080621040","PPR REDUCER","63*50"],["Plumber","4080580010","Steel Elbow 90⁰","D1/2\", 90˚"],["Plumber","4080621053","PPR Male Socket","D25*3/4\""],["Plumber","","PPR Socket","D90"],["Plumber","4080621102","PPR Socket","D90"],["Plumber","","PPR Socket Female","D25*25"],["Plumber","","PPR Elbow 90⁰ (Male)","D32*25"],["Plumber","","PPR Elbow 90⁰ (Female)","D25*25"],["Plumber","","PPR Elbow 90⁰ (Female)","D32*25"],["Plumber","","PPR Elbow 90⁰ (Male)","D25*20"],["Plumber","","PPR Elbow 90⁰ (Male)","D25*25"],["Plumber","4080620084","PPR Union","Ø25"],["Plumber","","PPR Union (Female)","D20*20"],["Plumber","","PPR Socket Female","D32*25"],["Plumber","","PPR Socket Female","D25*12"],["Plumber","","PPR Valve","D40"],["Plumber","4080621013","PPR Elbow 90⁰","D63"],["Plumber","","PPR Female Thread socket",""],["Plumber","4080620028","PPR Elbow 90⁰","D32"],["Plumber","","PPR Union","D32mm"],["Plumber","4080620034","PPR Tee","D32"],["Plumber","","PPR Socket Female","D20*20"],["Plumber","4080620003","PPR Socket Male","D20*20"],["Plumber","","V-Belt","(9.5*1100)"],["Plumber","","PPR Socket Male","D32*20"],["Plumber","4080660004","PPR Cap","D20"],["Plumber","4080621046","PPR Female thread elbow","D25*1/2"],["Plumber","4080620124","PPR Elbow 90⁰","D50"],["Plumber","4080620014","PPR Valve","D50"],["Plumber","4080621137","PPR Valve","D75"],["Plumber","","PPR Valve","D63"],["Plumber","4080660006","PPR Cap","D32"],["Plumber","4080620099","PPR T (Female)","D32*25"],["Plumber","","PPR T (Female)","D32*32"],["Plumber","8022010208","Hot Melt Glue Stick","Φ11.3*30cm"],["Plumber","","PVC Adapter Flange & Socket","D63"],["Plumber","","PVC Adapter Flange & Socket","D50"],["Plumber","4080020117","Galvanized Carbon steel Tee","1.5\" (DN40)"],["Plumber","4080020119","Galvanized Carbon steel Tee","3/4' (DN20)"],["Plumber","4080020110","Galvanized Carbon steel 90˚ Elbow","3/4' (DN20)"],["Plumber","4080020108","Galvanized Carbon steel 90˚ Elbow","1.5\" (DN40)"],["Plumber","","GI Valve","D50"],["Plumber","4080020143","Galvanized Carbon Steel Union","3/4' (DN20)"],["Plumber","","Connector","50mm"],["Plumber","","GI Valve","D32"],["Plumber","4010031015","Shower Faucet","Standing Type-(FB106-1C)"],["Plumber","4010031047","Wash basin faucet","(Mixed type) 1/2\""],["Plumber","4080131045","STS Short Nipple","STS304, 1 1/2\""],["Plumber","","GI Connector","D32"],["Plumber","","PVC Coupler Tee","D90"],["Plumber","4080020147","Galvanized Carbon Steel Tee","1/2\""],["Plumber","4080620024","PPR PIPE","PN16, D50"],["Plumber","4090010036","Gate Valve","DN-150:Length-26cm"],["Plumber","AAXELE0042","Flexible Hose Pipe","1\""],["Plumber","8022200003","Flexible Hose pipe","3/8\""],["Plumber","","Drill holster",""],["Plumber","","GI Female Socket","20mm"],["Plumber","","PVC Coupler","40mm"],["Plumber","","PPR Female tee","D25"],["Plumber","","HDPE Gate valve","D100"],["Plumber","2020080506","HDPE Gate valve","D200"],["Plumber","1050050170","Hexagon boilt","M16 x 120L Including Nut, Washer"],["Plumber","","Nate/bolts","D16mm"],["Plumber","4080020109","Galvanized Carbon steel 90˚ Elbow","1\" (DN25)"],["Plumber","4080020113","Galvanized Carbon steel 45˚ Elbow","1.5\" (DN40)"],["Plumber","4080020115","Galvanized Carbon steel 45˚ Elbow","3/4' (DN20)"],["Plumber","4080020114","Galvanized Carbon steel 45˚ Elbow","1\" (DN25)"],["Plumber","4080020118","Galvanized Carbon steel Tee","1\" (DN25)"],["Plumber","4080020144","Galvanized Carbon Steel Union","1\" (DN25)"],["Plumber","4080020145","Galvanized Carbon Steel Union","1.1/2\" (DN40)"],["Plumber","4080020134","Carbon Steel Reducer (White)","1\" × 1.5\" (DN25 x DN40)"],["Plumber","","P.P.R Pipe Cutter",""],["Plumber","","Nat/Bolt","10x 50mm"],["Plumber","2020080129","HDPE Gate valve","D125"],["Plumber","AAXCON0199","CUTTING DISK STONE","4\", 1T"],["Plumber","1050050183","Hexagon boilt","M16*110L"],["Plumber","8020510001","Silicone gun",""],["Plumber","8021290001","Cup Brush","Wire, 4\""],["Plumber","1050050182","Bolt&Nut&Washer","20A*L90mm"],["Plumber","","PPR Elbow 45˚",""],["Plumber","","PPR Female socket","63/50mm"],["Plumber","","PVC Elbow 90⁰","D-50*87mm"],["Plumber","4080651019","HDPE Electric Sokcet","D280"],["Plumber","","HDPE Valve","D300"],["Plumber","","Water heater hose pipe",""],["Plumber","","Toilet Hose Pipe",""],["Plumber","","384",""],["Building","4010050002","Floor Waste Drain Trench","Dia:700 mm"],["Building","2070330004","Door closer","KS-NO.4 STANDARD 60 85KG(K-640)"],["Building","3520010411","Door Lock (for Toilet Knob-Key type)","ABS Door"],["Building","3520011242","Door Lock (SD)","9003 SS"],["Building","3070040002","Steel Door Handle",""],["Building","3070070008","Aluminum Door Hinge","Silver"],["Building","3070260001","Louver Curtain","650 x 900"],["Building","8020710007","Padlock Latch","General"],["Building","AAXCON0923","Pad Lock","75mm"],["Building","3070070007","Aluminum Door Hinge","90*46mm, white"],["Building","3070070003","Steel Door Hinge","Big"],["Building","","Basin wash stand","handmade (workshop)"],["Building","","Cabinet cam lock",""],["Building","3070040020","Door Clip Lock","General"],["Building","8020330011","Self Drilling screw","4mm×25mm"],["Building","AAXCON0209","SELF DRILLING SCREW","4.2X40MM"],["Building","3140010020","Emulsion Paint","S2040-B"],["Building","3110050008","Plywood","1220*2440*7t"],["Building","3520011399","EMULSION PAINT","S2005-Y"],["Building","9013510003","Dust Proof Clothing","XXL"],["Building","AAXCON0234","POLY PUTTY","PUTTY(1KG)"],["Building","8020520012","GLUE","3kg"],["Building","3330170153","Welding helmet","Welding Helmet"],["Building","5020050001","Aluminum Flexible Duct","Size: D:100"],["Building","8020120042","Aluminium Tape","3 Inch (UAE)"],["Building","2080080230","Hinge","For Hinge Door"],["Building","3070040021","Steel Door Handle","200mmx 100mm x D25mm"],["Building","AAXCON1678","SHAPE STEEL-SQUARE PIPE","20 x 20 x 1.5t x 6m"],["Building","AAXCON1344","WELDING ROD","3.2*350mm (S-6013LF)"],["Building","AAXCON1252","FLAP DISC","T-29-100X16mm"],["Building","3330050213","Wire Brush","LARGE"],["Building","A4011A0001","Hand Grinder","4 inch"],["Building","8020460002","Self Drilling Screw","TH #8, 4.2 x 16, 1Box-3.25kg"],["Building","3390020196","Steel Paint (Galvanized Steel)","NCS S 4050-B10G"],["Building","3390020197","Steel Paint (Galvanized Steel)","NCS S 1070-R20B"],["Building","3140070002","Lacquer Spray Paint","Color : White"],["Building","3140070005","Lacquer Spray Paint","Color : Blue"],["Building","3140070001","Lacquer Spray Paint","Color : Black"],["Building","8020330036","Self-Drilling Drywall Anchor / Screw set","1’ ~1-1/4’"],["Building","3110060016","Coated Plywood","1200x2400x18t"],["Building","3070070010","Steel Door hinge","D10*L110"],["Building","P010020062","welding clothes","Top / Pants"],["Air Con & Boiler","4050141047","SAMSUNG A/C Compressor","UR3T510BTAHL / 4 TON"],["Air Con & Boiler","4050141048","SAMSUNG A/C IDU FAN Motor","FMAF031SSA / 4 TON"],["Air Con & Boiler","4050141049","SAMSUNG A/C IDU FAN","4 TON"],["Air Con & Boiler","4050141050","SAMSUNG A/C DIS PLAY PCB","DB41-01019A / 4 TON"],["Air Con & Boiler","4050141051","SAMSUNG IDU PCB","DB41-01019A / 4 TON"],["Air Con & Boiler","4050141052","SAMSUNG A/C temperature PCB","DB41-01056A / 4 TON"],["Air Con & Boiler","4050141053","SAMSUNG A/C temperature Senser","100824-51407-09 / 4 TON"],["Air Con & Boiler","4050141054","SAMSUNG A/C Magnetic electrical Switch","DB35- 50A  / 4TON"],["Air Con & Boiler","4050141055","SAMSUNG A/C ODU PCB","DB93 06112F / 4TON"],["Air Con & Boiler","4050141056","SAMSUNG A/C 4 WAY reversing valve heat pump","HDF-12 / 4 TON"],["Air Con & Boiler","4050141057","SAMSUNG A/C ODU FAN MOTOR","4681A20028D / 4 TON"],["Air Con & Boiler","4050141158","Evaporator(Samsung)","4ton, DB96-16201C"],["Air Con & Boiler","4050141058","SAMSUNG A/C Compressor","UR5A250 JHDEN / 2 TON"],["Air Con & Boiler","4050141059","SAMSUNG A/C IDU FAN Motor","DM31-00609A / 2 TON"],["Air Con & Boiler","4050141060","SAMSUNG A/C IDU FAN","D34 / 2 TON"],["Air Con & Boiler","4050141061","SAMSUNG IDU PCB","DB41-01019A / 2 TON"],["Air Con & Boiler","4050141062","SAMSUNG A/C temperature PCB","DB93-11009A / 2 TON"],["Air Con & Boiler","4050141063","SAMSUNG A/C IDU Motor","12601D24BYJ4812V DC / 2 TON"],["Air Con & Boiler","4050141064","SAMSUNG A/C Condenser","RNV 45Z5005 / 2 TON"],["Air Con & Boiler","4050141216","Air Conditioner Temperature Sensor","Brand: Samsung; Capacity: 2 Ton"],["Air Con & Boiler","4050141159","Evaporator(Samsung)","2ton, 13561C"],["Air Con & Boiler","4050141066","SAMSUNG A/C ODU FAN MOTOR","DB31-00417F / 2 TON"],["Air Con & Boiler","4050141067","SAMSUNG A/C Compressor","UR4D12P JTAEL  / 1 TON"],["Air Con & Boiler","4050141068","SAMSUNG A/C IDU FAN Motor","S1212180302881/1TON"],["Air Con & Boiler","4050141069","SAMSUNG A/C IDU FAN","H24/ 1TON"],["Air Con & Boiler","4050141071","SAMSUNG A/C temperature PCB","DB41-01017A / 1 TON"],["Air Con & Boiler","4050141153","SAMSUNG IDU PCB","DB41-00971A, 1TON"],["Air Con & Boiler","4050141072","SAMSUNG A/C IDU Motor","1 TON"],["Air Con & Boiler","4050141073","SAMSUNG A/C Condenser","RNU45Z4505 / 1 TON"],["Air Con & Boiler","4050141074","SAMSUNG A/C 4 WAY reversing valve heat pump","SH V1B 4002 671E4 / 1TON"],["Air Con & Boiler","4050141075","SAMSUNG A/C ODU FAN MOTOR","DB31-00341B / 1TON"],["Air Con & Boiler","4050141076","SAMSUNG A/C IDU FAN bearing",""],["Air Con & Boiler","","SAMSUNG A/C Magnetic electrical Switch","32A / 2ton"],["Air Con & Boiler","4050141077","LG A/C Compressor","/4TON"],["Air Con & Boiler","4050141078","LG A/C IDU FAN Motor","KFD200A /4TON"],["Air Con & Boiler","4050141079","LG A/C Magnetic electrical Switch","LS 32A    / 4TON"],["Air Con & Boiler","4050141080","LG A/C IDU FAN","4 TON"],["Air Con & Boiler","4050141081","LG IDU MAIN PCB","PCB PAX58495301 / 4TON"],["Air Con & Boiler","4050141082","LG A/C DIS PLAY PCB","PWB6870A9003PQ/4TON"],["Air Con & Boiler","4050141083","LG A/C ODU PCB","PCB PAX58495301 / 4TON"],["Air Con & Boiler","4050141084","LG A/C Condenser","4 TON"],["Air Con & Boiler","4050141085","LG A/C 4 WAY reversing valve heat pump","4 TON"],["Air Con & Boiler","4050141086","LG A/C ODU FAN MOTOR","4681A 20052A/ 4TON"],["Air Con & Boiler","4050141087","LG A/C ODU FAN","4 TON"],["Air Con & Boiler","4050141088","LG A/C Compressor","QP442 PAA / 2 TON"],["Air Con & Boiler","4050141089","LG A/C IDU FAN Motor","4681A 20067C TL/ 2 TON"],["Air Con & Boiler","4050141090","LG A/C IDU FAN","5901A 92441 E/Q / 2 TON"],["Air Con & Boiler","4050141092","LG A/C temperature PCB","2 TON"],["Air Con & Boiler","4050141093","LG A/C IDU Motor","24BYJ48 12V DC 12Y27 C / 2 TON"],["Air Con & Boiler","4050141094","LG A/C Condenser","CBP 61 P 2UF / 2 TON"],["Air Con & Boiler","4050141095","LG A/C 4 WAY reversing valve heat pump","2 TON"],["Air Con & Boiler","4050141096","LG A/C ODU FAN MOTOR","4681A2002BD YDK 75 6M 2 / 2 TON"],["Air Con & Boiler","4050141217","Air Conditioner Condeser","Brand: LG; 9UF(+/-) 5%"],["Air Con & Boiler","4050141097","LG A/C IDU FAN bearing",""],["Air Con & Boiler","4050141098","LG A/C Compressor","QK222PBC / 1 TON"],["Air Con & Boiler","4050141099","LG A/C IDU FAN Motor","4681A 20151B /1TON"],["Air Con & Boiler","4050141100","LG A/C IDU FAN","H24/ 1TON"],["Air Con & Boiler","4050141102","LG A/C IDU Motor","1 TON"],["Air Con & Boiler","4050141103","LG A/C Condenser","RNU45Z4505 / 1 TON"],["Air Con & Boiler","4050141104","LG A/C 4 WAY reversing valve heat pump","1TON"],["Air Con & Boiler","4050141105","LG A/C ODU FAN MOTOR","DB31-00341B / 1TON"],["Air Con & Boiler","4050141106","LG A/C IDU FAN","5901A 200017 / 1 TON"],["Air Con & Boiler","4050141107","LG A/C IDU FAN bearing",""],["Air Con & Boiler","4050141133","LG A/C Compressor","QJ325JCZ / 1.5 TON"],["Air Con & Boiler","8020570005","Air conditioner Gas gauge","0-140PSI, 0-400PSI"],["Air Con & Boiler","1130090002","Air conditioner gas","R22"],["Air Con & Boiler","8022010649","Evaporation Clean-out liquid","450 ml"],["Air Con & Boiler","4050141135","Air conditioner Fan","Samsung, 4ton"],["Air Con & Boiler","4050141136","Air Conditioner Distributor","LG/Samsung, 1ton"],["Air Con & Boiler","4050141137","Air Conditioner Distributor","LG/Samsung, 2ton"],["Air Con & Boiler","4050141138","Air Conditioner Distributor","LG/Samsung, 4ton"],["Air Con & Boiler","8022010515","Retrigeration oil","Suniso 3GS"],["Air Con & Boiler","1130090003","Refrigerant","R410"],["Air Con & Boiler","7100110040","Copper pipe bander","10Ø"],["Air Con & Boiler","Korea material","Flame eye sensor","Kiturami"],["Air Con & Boiler","4050141145","Air Conditioner","Samsung, 1ton, wall type, Including Installation"],["Plumber","7121080004","PPR Pipe Cutter","20mm~75mm"],["Air Con & Boiler","","Air conditioner Unit","Samsung, 4ton"],["Air Con & Boiler","","Air conditioner Unit","Samsung, 2ton"],["Air Con & Boiler","Korea material","Expaintion tank","Kiturami"],["Air Con & Boiler","Korea material","Circulation  pump","Kiturami"],["Air Con & Boiler","","Boiler","1' Ball vavle"],["Air Con & Boiler","","Boiler","Tank ball valve"],["Air Con & Boiler","","Boiler","Staninless steel elbow 90˚"],["Air Con & Boiler","","Small Boiler","Water pressure valve"],["Air Con & Boiler","1130020001","Oxygen","Refill, 20kg"],["Air Con & Boiler","","Boiler","GI valve"],["Air Con & Boiler","3330050253","Insulation Tape","20ea=1box"],["Air Con & Boiler","7131940001","Voltage Tester","140mm"],["Air Con & Boiler","7120070016","Electric Drill Driver Bettery","18V"],["Air Con & Boiler","8020570007","Air conditioner gas gauge","R410 gas gauge"],["Air Con & Boiler","8021340002","Spring Bender","Ø12*1M"],["Air Con & Boiler","8021340003","Spring Bender","Ø8*1M"],["Air Con & Boiler","7130100003","Digital VAcuum Gauge","A/C"],["Air Con & Boiler","","Lagging insulation","20T, W=1M"],["Air Con & Boiler","Korea material","Tempeteture Sensor","Kiturami"],["Air Con & Boiler","8022010276","Air conditioning vacuum pump",""],["Air Con & Boiler","Korea material","Burner fan motor","Kiturami"],["Air Con & Boiler","8022010401","Vehicle Siren and Mic","12V"],["Air Con & Boiler","3310010003","Polyurethane Foam","Spray Type, 750ml"],["Air Con & Boiler","4050140030","A/C PCB","1ton"],["Air Con & Boiler","Korea material","Oil spray nozzle","Kiturami"],["Air Con & Boiler","3440050501","O - Ring","90*7"],["Air Con & Boiler","8020570006","Air conditioner gas gauge","R22 gas gauge"],["Air Con & Boiler","1070180001","Castable Mortar","25kg"],["Air Con & Boiler","8020420011","Cleaning Steam Machine","Steam Type"],["Air Con & Boiler","2080080255","Nitrogen","W/Bottle, 20kg"],["Air Con & Boiler","2080080256","Nitrogen Regulator","General"],["Air Con & Boiler","","Samsung","01-Ton"],["Air Con & Boiler","","Pipe cutter",""],["Air Con & Boiler","","Boiler ball valve","1\""],["Air Con & Boiler","","Tank ball valve",""],["Air Con & Boiler","","Staninless steel elbow 90˚",""],["Air Con & Boiler","","Water pressure vavle",""],["Air Con & Boiler","","GI valve","50m"],["Air Con & Boiler","","Welding rods",""],["Air Con & Boiler","","Flam disk",""],["Air Con & Boiler","","Spring bander","(12*85)\""],["Air Con & Boiler","","Tempereture sensor",""],["Air Con & Boiler","","Vacuum machine",""],["Air Con & Boiler","","Burner fam motor",""],["Air Con & Boiler","","Car siren harn",""],["Air Con & Boiler","","Wire brush",""],["Air Con & Boiler","","Manifold gauge",""],["Air Con & Boiler","","Steam wash machine",""],["Burj Hanwha","8022010378","Floor cleaner","Camel"],["Burj Hanwha","8022010379","Bleach clorox","Happy"],["Burj Hanwha","8022010393","Plastic Bag","Vinyl, 100L, Black"],["Burj Hanwha","2080040002","Insecticide","1L"],["Burj Hanwha","E510091201","Toilet Tissue","Roll"],["Burj Hanwha","3330170189","Battery AA","2-PIS  1EA=2PIS"],["Burj Hanwha","E510120601","Air freshener","EA/Happy"],["Burj Hanwha","E510090101","Table Tissue",""],["Burj Hanwha","AAXCON1779","FLOOR MOP WET WITH BOWL SET",""],["Burj Hanwha","2080080072","Grass Cutting Machine","Tri-King"],["Burj Hanwha","5050020040","Switch","2 Gang"],["Burj Hanwha","5050020037","Switch","3 Gang"],["Burj Hanwha","8022010225","Urea","KG"],["Burj Hanwha","8022010458","Plastic Bag","Vinyl, 20L, Black"],["Burj Hanwha","","Vacuum machine",""],["Burj Hanwha","AAXCON2258","ECONOMY LAMP","OSRAM DULUX D/E 26W/G24Q-3"],["Burj Hanwha","E510121101","Glass cleaner","800ml/12EA/BOX/Earth"],["Burj Hanwha","","Big Duspan",""],["Burj Hanwha","3330050222","Battery","AAA"],["Burj Hanwha","AAXCON1627","HEDGE SHEARS WOOD HANDLE","BLADE; 190 x HANDLE 470"],["Burj Hanwha","8020420003","Vacuum Cleaner","3000W"],["Burj Hanwha","E780040419","Toilet brash","EA"],["Burj Hanwha","E510120602","Fly spray","300ml/24EA/BOX/Raid"],["Burj Hanwha","2080080113","STS Ball Valve","3/4\""],["Burj Hanwha","","Hand wash","3Leter"],["Burj Hanwha","3140120031","Select All In One Enamel","Berger, 3.6 Ltr, 8.8m2/Ltr(In Max)"],["Burj Hanwha","3140030013","Thinner","Solvalux1, 1 Litter"],["Burj Hanwha","8021620006","Indoor Broom Brush","without stick"],["Burj Hanwha","8021620004","Indoor Broom Stick","1M"],["Burj Hanwha","","Squeeger",""]]};
+  var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxtvzTPbjKymr65JouDXhrt2fAVgR6LMNln0sPAGA9jYRbk5bbY7j6cz9jeLHKFFwZZ/exec';
+  var CFG_KEY = 'mp_api_url';
+  var LS_LANG = 'bncp.materialPhotoLang', LS_LANG2 = 'bncp.tcnLang';
+  var LS_NAME = 'bncp.materialPhotoUploader', LS_PHOTOS = 'bncp.materialPhotoRegistry_v1';
+  var MAX_DIM = 1000, JPEG_Q = 0.72;
+  var PARTS = ['Electric', 'Plumber', 'Building', 'Air Con & Boiler', 'Burj Hanwha'];
+  var PART_COLORS = { 'Electric': '#B45309', 'Plumber': '#1D4ED8', 'Building': '#0F766E', 'Air Con & Boiler': '#6D28D9', 'Burj Hanwha': '#9F1239' };
+  var FALLBACK_COLOR = '#334155';
+
+  var TXT = {
+    hTitle: { en: 'Material Photo Upload', bn: 'মালামালের ছবি আপলোড', kr: '자재 실물 사진 등록' },
+    hSub: { en: 'BNCP Camp Maintenance · Bismayah', bn: 'বিসমায়াহ ক্যাম্প · রক্ষণাবেক্ষণ', kr: 'BNCP 캠프 유지관리 · 비스마야' },
+    stateLoad: { en: 'Loading material list…', bn: 'মালামালের তালিকা লোড হচ্ছে…', kr: '자재 목록 불러오는 중…' },
+    stateLive: { en: 'Live · {n} materials', bn: 'লাইভ · {n} টি মালামাল', kr: '라이브 · 자재 {n}개' },
+    stateSaved: { en: 'Saved list · {n} materials', bn: 'সেভ করা তালিকা · {n} টি', kr: '내장 목록 · 자재 {n}개' },
+    stateOffline: { en: 'Offline · built-in list ({n})', bn: 'অফলাইন · ভেতরের তালিকা ({n})', kr: '오프라인 · 내장 목록 ({n})' },
+    statePhotos: { en: 'registered photos {n}', bn: 'জমা ছবি {n} টি', kr: '등록 사진 {n}건' },
+
+    s1: { en: '1 Find material', bn: '১  মালামাল খুঁজুন', kr: '1 자재 찾기' },
+    s1sub: { en: 'Scan the QR label, or type code / name / size', bn: 'লেবেলের QR স্ক্যান করুন, অথবা কোড / নাম / মাপ লিখুন', kr: '라벨 QR을 스캔하거나 코드·명칭·규격으로 검색' },
+    searchPh: { en: 'Search: code · name · size', bn: 'খুঁজুন: কোড · নাম · মাপ', kr: '검색: 코드 · 명칭 · 규격' },
+    qrFrom: { en: '📱 Opened from QR', bn: '📱 QR থেকে খোলা হয়েছে', kr: '📱 QR에서 열림' },
+    qrNotFound: { en: 'Material from QR not found in list: ', bn: 'QR এর মালামাল তালিকায় নেই: ', kr: 'QR 자재를 목록에서 찾지 못했습니다: ' },
+    fAll: { en: 'All', bn: 'সব', kr: '전체' },
+    fNone: { en: '📷 No photo', bn: '📷 ছবি নেই', kr: '📷 사진 없음' },
+    fDone: { en: '✅ Registered', bn: '✅ জমা হয়েছে', kr: '✅ 등록됨' },
+    partAll: { en: 'All parts', bn: 'সব পার্ট', kr: '전체 파트' },
+    selTitle: { en: 'SELECTED', bn: 'নির্বাচিত', kr: '선택된 자재' },
+    noSel: { en: 'Scan a QR label or pick a material from the list.', bn: 'QR লেবেল স্ক্যান করুন, অথবা তালিকা থেকে মালামাল বাছুন।', kr: 'QR 라벨을 스캔하거나 아래 목록에서 자재를 고르세요.' },
+    badgeDone: { en: '✅ Registered', bn: '✅ জমা হয়েছে', kr: '✅ 등록됨' },
+    badgeNone: { en: 'No photo', bn: 'ছবি নেই', kr: '사진 없음' },
+    regBy: { en: 'by', bn: 'জমা দিয়েছেন', kr: '등록자' },
+    replaceHint: { en: 'A new photo will replace the current photo.', bn: 'নতুন ছবি দিলে আগের ছবি বদলে যাবে।', kr: '새 사진을 보내면 기존 사진이 교체됩니다.' },
+    listCount: { en: '{shown} of {total}', bn: '{total} এর মধ্যে {shown}', kr: '{total}개 중 {shown}개' },
+    more: { en: 'Show more', bn: 'আরও দেখুন', kr: '더 보기' },
+    empty: { en: 'No material matches.', bn: 'কোনো মালামাল মেলেনি।', kr: '조건에 맞는 자재가 없습니다.' },
+
+    s2: { en: '2 Take photo', bn: '২  ছবি তুলুন', kr: '2 사진 찍기' },
+    s2sub: { en: 'Take a clear photo of the real material', bn: 'মালামালের পরিষ্কার ছবি তুলুন', kr: '자재 실물이 잘 보이게 찍으세요' },
+    takePhoto: { en: 'Take photo', bn: 'ছবি তুলুন', kr: '사진 찍기' },
+    gallery: { en: 'Gallery', bn: 'গ্যালারি', kr: '갤러리' },
+    photoHint: { en: 'Photo is shrunk automatically: max 1000 px · JPEG 0.72', bn: 'ছবি নিজে থেকেই ছোট হবে: সর্বোচ্চ 1000 px · JPEG 0.72', kr: '업로드 전 자동 축소: 최대 1000px · JPEG 72%' },
+    noPhotoYet: { en: 'No photo yet', bn: 'এখনো ছবি নেই', kr: '아직 사진이 없습니다' },
+    retake: { en: 'Retake', bn: 'আবার তুলুন', kr: '다시 찍기' },
+    clear: { en: 'Remove', bn: 'মুছুন', kr: '지우기' },
+    currentReg: { en: 'Currently registered photo', bn: 'এখন জমা থাকা ছবি', kr: '현재 등록된 사진' },
+
+    s3: { en: '3 Send', bn: '৩  পাঠান', kr: '3 전송' },
+    s3sub: { en: 'Check the photo, then send', bn: 'ছবি দেখে পাঠান', kr: '사진을 확인하고 전송하세요' },
+    uploaderLab: { en: 'Your name', bn: 'আপনার নাম', kr: '작업자 이름' },
+    uploaderPh: { en: 'Enter your name', bn: 'নাম লিখুন', kr: '이름을 입력하세요' },
+    autoNext: { en: "After sending, go to next 'No photo' material", bn: "পাঠানোর পর পরের 'ছবি নেই' মালামালে যান", kr: "전송 후 다음 '사진 없음' 자재로 이동" },
+    send: { en: '📤 Send', bn: '📤 পাঠান', kr: '📤 전송' },
+    sending: { en: 'Sending…', bn: 'পাঠানো হচ্ছে…', kr: '전송 중…' },
+    sentOk: { en: '✅ Saved! Photo registered.', bn: '✅ সেভ হয়েছে! ছবি জমা হয়েছে।', kr: '✅ 저장 완료! 사진이 등록되었습니다.' },
+    nextNoPhoto: { en: 'Next no-photo →', bn: 'পরের ছবি নেই →', kr: '다음 사진 없음 →' },
+    shootAgain: { en: 'Another photo', bn: 'আরেকটি ছবি', kr: '다른 사진 찍기' },
+    allDone: { en: '🎉 Every material has a photo!', bn: '🎉 সব মালামালের ছবি জমা হয়েছে!', kr: '🎉 모든 자재의 사진이 등록되었습니다!' },
+    notReady: { en: 'Select a material first.', bn: 'আগে মালামাল বাছুন।', kr: '먼저 자재를 선택하세요.' },
+    errName: { en: 'Enter your name (at least 2 letters).', bn: 'আপনার নাম লিখুন (অন্তত ২ অক্ষর)।', kr: '작업자 이름을 2자 이상 입력하세요.' },
+    errNoPhoto: { en: 'Take or choose a photo first.', bn: 'আগে ছবি তুলুন বা বাছুন।', kr: '먼저 사진을 찍거나 선택하세요.' },
+    errImg: { en: 'Please choose an image file.', bn: 'শুধু ছবি ফাইল বাছুন।', kr: '이미지 파일만 선택할 수 있습니다.' },
+    errRead: { en: 'Could not read the photo. Try again.', bn: 'ছবি পড়া যায়নি। আবার চেষ্টা করুন।', kr: '사진을 읽지 못했습니다. 다시 시도하세요.' },
+    errNet: { en: 'Send failed. Check internet and try again.', bn: 'পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', kr: '전송 실패 — 인터넷을 확인하고 다시 시도하세요.' },
+    errServer: { en: 'Server error: ', bn: 'সার্ভার ত্রুটি: ', kr: '서버 오류: ' },
+    foot: { en: 'BNCP Camp Maintenance · Material Photo Upload (TCN)', bn: 'BNCP ক্যাম্প মেইনটেন্যান্স · মালামালের ছবি আপলোড', kr: 'BNCP 캠프 유지관리 · 자재 사진 업로드' },
+    savedSize: { en: 'Original {a} → {b} ({p}% smaller)', bn: 'আগে {a} → এখন {b} ({p}% কম)', kr: '원본 {a} → {b} ({p}% 절감)' },
+    photoMeta: { en: '{w}×{h} px · {s} · JPEG 0.72', bn: '{w}×{h} px · {s} · JPEG 0.72', kr: '{w}×{h}px · {s} · JPEG 0.72' }
+  };
+
+  var S = {
+    lang: 'bn', items: [], byKey: {}, uidSeq: 0, photos: {},
+    selKey: null, filter: 'all', partFilter: '', q: '', listLimit: 30,
+    pendingPhoto: null, uploader: '', busy: false, autoNext: true, sent: null,
+    qr: null, qrParams: null, qrMissing: null, live: false, photosLive: false, loading: true
+  };
+  var API = apiUrl();
+
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function apiUrl() {
+    try {
+      var u = new URLSearchParams(location.search).get('api');
+      if (u) { localStorage.setItem(CFG_KEY, u); return u; }
+      return localStorage.getItem(CFG_KEY) || DEFAULT_API_URL;
+    } catch (e) { return DEFAULT_API_URL; }
+  }
+  function t(k, vars) {
+    var o = TXT[k] || {}; var s = o[S.lang] || o.en || k;
+    if (vars) Object.keys(vars).forEach(function (v) { s = s.split('{' + v + '}').join(String(vars[v])); });
+    return s;
+  }
+  function nz(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function lc(s) { return nz(s).toLowerCase(); }
+  function normKey(p, c, i, s) { return [p, c, i, s].map(nz).join('|'); }
+  function colorOf(part) { return PART_COLORS[String(part || '').trim()] || FALLBACK_COLOR; }
+  function fmtSize(bytes) {
+    bytes = +bytes || 0;
+    if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+
+  /* ---------- 토스트 / 오류 ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2800);
+  }
+  function msgErr(text) {
+    var m = $('#sendMsg'); if (!m) return;
+    m.className = 'msg err on'; m.textContent = text;
+    toast(text);
+  }
+  function msgErrClear() { var m = $('#sendMsg'); if (m) { m.className = 'msg'; m.textContent = ''; } }
+
+  /* ---------- 데이터 ---------- */
+  function loadSnapshot() {
+    S.items = []; S.byKey = {}; S.uidSeq = 0;
+    (SNAP.items || []).forEach(function (r) {
+      var it = { uid: S.uidSeq++, key: normKey(r[0], r[1], r[2], r[3]), part: nz(r[0]), code: nz(r[1]), item: nz(r[2]), size: nz(r[3]) };
+      S.items.push(it);
+      if (!S.byKey[it.key]) S.byKey[it.key] = it;
+    });
+  }
+  function loadRegistry() {
+    try { var o = JSON.parse(localStorage.getItem(LS_PHOTOS) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) S.photos = o; } catch (e) { }
+  }
+  function saveRegistry() { try { localStorage.setItem(LS_PHOTOS, JSON.stringify(S.photos)); } catch (e) { } }
+
+  function apiGet(qs) { return API + (API.indexOf('?') >= 0 ? '&' : '?') + qs + '&_=' + Date.now(); }
+  function fetchJson(qs) {
+    return fetch(apiGet(qs), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (txt) { return JSON.parse(txt); });
+  }
+
+  function loadItems() {
+    return fetchJson('action=all').then(function (j) {
+      if (!j || !j.ok || !Array.isArray(j.items)) throw new Error('bad response');
+      var add = 0;
+      j.items.forEach(function (r) {
+        var a = Array.isArray(r) ? [r[0], r[1], r[2], r[3]] : [r.part, r.code, r.item_name || r.item, r.size];
+        var p = nz(a[0]), c = nz(a[1]), i = nz(a[2]), z = nz(a[3]);
+        if (!i && !c) return;
+        var key = normKey(p, c, i, z);
+        if (S.byKey[key]) return;
+        var it = { uid: S.uidSeq++, key: key, part: p, code: c, item: i, size: z };
+        S.items.push(it); S.byKey[key] = it; add++;
+      });
+      S.live = true; S.loading = false;
+      if (!S.selKey) trySelectQr();
+      renderAll();
+      return add;
+    });
+  }
+
+  function loadPhotos() {
+    return fetchJson('action=listItemPhotos').then(function (j) {
+      if (!j || !j.ok || !Array.isArray(j.photos)) throw new Error('bad response');
+      var m = {};
+      j.photos.forEach(function (p) {
+        var key = nz(p.key) || normKey(p.part, p.code, p.item, p.size);
+        var url = p.thumbUrl || p.url || '';
+        if (!url) return;
+        m[key] = { key: key, fileId: p.fileId || '', url: p.url || url, thumbUrl: p.thumbUrl || p.url || '', uploader: nz(p.uploader), updatedAt: nz(p.updatedAt) };
+      });
+      S.photos = m; S.photosLive = true; S.loading = false;
+      saveRegistry();
+      renderAll();
+      return j.photos.length;
+    });
+  }
+
+  /* ---------- QR (?part=&code=&item=&size=) ---------- */
+  function readQrParams() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var p = { part: nz(q.get('part')), code: nz(q.get('code')), item: nz(q.get('item')), size: nz(q.get('size')) };
+      if (p.part || p.code || p.item) return p;
+    } catch (e) { }
+    return null;
+  }
+  function findItemByQuery(qp) {
+    if (!qp) return null;
+    var P = lc(qp.part), C = lc(qp.code), I = lc(qp.item), Z = lc(qp.size);
+    var exact = S.byKey[normKey(qp.part, qp.code, qp.item, qp.size)];
+    if (exact) return exact;
+    var best = null, bs = -1;
+    S.items.forEach(function (it) {
+      if (C && lc(it.code) !== C) return;
+      if (!C && I && lc(it.item) !== I) return;
+      if (P && lc(it.part) !== P) return;
+      var sc = 0;
+      if (I && lc(it.item) === I) sc += 4;
+      if (Z && lc(it.size) === Z) sc += 2;
+      if (C && lc(it.code) === C) sc += 1;
+      if (P && lc(it.part) === P) sc += 1;
+      if (!Z && !nz(it.size)) sc += 1;
+      if (sc > bs) { bs = sc; best = it; }
+    });
+    return best;
+  }
+  function trySelectQr() {
+    if (!S.qrParams) return;
+    var it = findItemByQuery(S.qrParams);
+    var el = $('#qrNav'); if (!el) return;
+    if (it) {
+      S.qr = it; S.qrMissing = null; S.selKey = it.key;
+      S.filter = 'all'; S.partFilter = ''; S.q = ''; if ($('#q')) $('#q').value = '';
+      el.hidden = false; el.setAttribute('data-qr', '1');
+      el.innerHTML = '<b>' + esc(t('qrFrom')) + '</b> — ' + esc(it.item) + (it.code ? ' · ' + esc(it.code) : '') + (it.size ? ' · ' + esc(it.size) : '');
+    } else {
+      S.qr = null;
+      var label = [S.qrParams.part, S.qrParams.code, S.qrParams.item, S.qrParams.size].filter(Boolean).join(' · ');
+      S.qrMissing = label;
+      el.hidden = false; el.removeAttribute('data-qr');
+      el.innerHTML = '<b>' + esc(t('qrFrom')) + '</b> — ' + esc(t('qrNotFound')) + ' ' + esc(label);
+    }
+  }
+
+  /* ---------- 상태 ---------- */
+  function counts() {
+    var total = S.items.length, done = 0;
+    S.items.forEach(function (it) { if (S.photos[it.key]) done++; });
+    return { total: total, done: done, none: total - done };
+  }
+  function visible() {
+    var q = String(S.q || '').trim().toLowerCase();
+    return S.items.filter(function (it) {
+      if (S.partFilter && it.part !== S.partFilter) return false;
+      if (q && (it.code + ' ' + it.item + ' ' + it.size + ' ' + it.part).toLowerCase().indexOf(q) < 0) return false;
+      var has = !!S.photos[it.key];
+      if (S.filter === 'none' && has) return false;
+      if (S.filter === 'done' && !has) return false;
+      return true;
+    });
+  }
+  function selectedItem() { return S.selKey ? (S.byKey[S.selKey] || null) : null; }
+
+  function setNet(kind, text) {
+    var el = $('#netState'); if (!el) return;
+    el.className = 'state' + (kind ? ' ' + kind : '');
+    $('#netTxt').textContent = text;
+  }
+  function updateNet() {
+    if (S.loading) { setNet('', t('stateLoad')); return; }
+    var c = counts();
+    if (S.live) setNet('ok', t('stateLive', { n: c.total }) + ' · ' + t('statePhotos', { n: c.done }));
+    else if (S.photosLive) setNet('ok', t('stateSaved', { n: c.total }) + ' · ' + t('statePhotos', { n: c.done }));
+    else setNet('', t('stateOffline', { n: c.total }));
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderStatic() {
+    document.documentElement.lang = S.lang === 'kr' ? 'ko' : (S.lang === 'bn' ? 'bn' : 'en');
+    document.title = 'BNCP ' + t('hTitle');
+    $('#hTitle').textContent = t('hTitle');
+    $('#hSub').textContent = t('hSub');
+    Array.prototype.forEach.call(document.querySelectorAll('#langSeg .lang-btn'), function (b) {
+      var on = b.getAttribute('data-lang') === S.lang;
+      b.className = 'lang-btn' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('#t1').textContent = t('s1'); $('#t1s').textContent = t('s1sub');
+    $('#q').placeholder = t('searchPh');
+    $('#t2').textContent = t('s2'); $('#t2s').textContent = t('s2sub');
+    $('#t2hint').textContent = t('photoHint');
+    $('#camLab').textContent = t('takePhoto');
+    $('#galLab').textContent = t('gallery');
+    $('#btnRetake').textContent = t('retake');
+    $('#btnClear').textContent = t('clear');
+    $('#t3').textContent = t('s3'); $('#t3s').textContent = t('s3sub');
+    $('#uploaderLab').textContent = t('uploaderLab');
+    $('#uploader').placeholder = t('uploaderPh');
+    $('#autoNextTxt').textContent = t('autoNext');
+    $('#footTxt').textContent = t('foot') + ' · ' + (SNAP.asOf || '') + ' · ' + (SNAP.items || []).length;
+  }
+  function renderQr() {
+    var el = $('#qrNav'); if (!el) return;
+    if (S.qr) {
+      el.hidden = false; el.setAttribute('data-qr', '1');
+      el.innerHTML = '<b>' + esc(t('qrFrom')) + '</b> — ' + esc(S.qr.item) + (S.qr.code ? ' · ' + esc(S.qr.code) : '') + (S.qr.size ? ' · ' + esc(S.qr.size) : '');
+    } else if (S.qrMissing) {
+      el.hidden = false;
+      el.innerHTML = '<b>' + esc(t('qrFrom')) + '</b> — ' + esc(t('qrNotFound')) + ' ' + esc(S.qrMissing);
+    } else { el.hidden = true; el.innerHTML = ''; }
+  }
+  function renderChips() {
+    var c = counts();
+    $('#photoChips').innerHTML =
+      '<button type="button" class="chip' + (S.filter === 'all' ? ' on' : '') + '" data-f="all">' + esc(t('fAll')) + '<small>' + c.total + '</small></button>' +
+      '<button type="button" class="chip' + (S.filter === 'none' ? ' on' : '') + '" data-f="none">' + esc(t('fNone')) + '<small>' + c.none + '</small></button>' +
+      '<button type="button" class="chip' + (S.filter === 'done' ? ' on' : '') + '" data-f="done">' + esc(t('fDone')) + '<small>' + c.done + '</small></button>';
+    var names = PARTS.slice();
+    S.items.forEach(function (it) { if (it.part && names.indexOf(it.part) < 0) names.push(it.part); });
+    var ph = '<button type="button" class="pchip' + (S.partFilter === '' ? ' on' : '') + '" data-p="">' + esc(t('partAll')) + '</button>';
+    names.forEach(function (p) {
+      var n = 0; S.items.forEach(function (it) { if (it.part === p) n++; });
+      if (!n) return;
+      ph += '<button type="button" class="pchip' + (S.partFilter === p ? ' on' : '') + '" data-p="' + esc(p) + '"><span class="dot" style="background:' + colorOf(p) + '"></span>' + esc(p) + '<small>' + n + '</small></button>';
+    });
+    $('#partChips').innerHTML = ph;
+  }
+  function renderSel() {
+    var it = selectedItem(), box = $('#selCard'), empty = $('#selEmpty');
+    if (!it) { box.hidden = true; box.innerHTML = ''; empty.hidden = false; empty.textContent = t('noSel'); return; }
+    box.hidden = false; empty.hidden = true;
+    var ph = S.photos[it.key];
+    var html = '<div class="sel-top"><span class="pbadge" style="background:' + colorOf(it.part) + '">' + esc(it.part || '—') + '</span>' +
+      '<span class="sel-tag">' + esc(t('selTitle')) + '</span>' +
+      '<span class="sbadge ' + (ph ? 'done' : 'none') + '">' + esc(ph ? t('badgeDone') : t('badgeNone')) + '</span></div>' +
+      '<div class="sel-name">' + esc(it.item || '—') + '</div>' +
+      '<div class="sel-meta"><span>CODE <b>' + esc(it.code || '—') + '</b></span><span>SIZE <b>' + esc(it.size || '—') + '</b></span></div>';
+    if (ph) {
+      var meta = (ph.uploader ? t('regBy') + ' ' + ph.uploader : '') + (ph.updatedAt ? (ph.uploader ? ' · ' : '') + ph.updatedAt : '');
+      html += '<div class="sel-reg"><img src="' + esc(ph.thumbUrl || ph.url) + '" alt="material photo" loading="lazy">' +
+        '<div class="rt"><b>' + esc(t('badgeDone')) + '</b>' + (meta ? esc(meta) + '<br>' : '') + esc(t('replaceHint')) + '</div></div>';
+    }
+    box.innerHTML = html;
+  }
+  function renderList() {
+    var list = visible(), box = $('#list');
+    // QR 로 연 자재는 목록 맨 위에 고정 (바로 보이게)
+    if (S.qr && S.qr.key === S.selKey) {
+      var pin = list.filter(function (x) { return x === S.byKey[S.qr.key]; })[0];
+      if (pin) list = [pin].concat(list.filter(function (x) { return x !== pin; }));
+    }
+    var total = list.length;
+    var shown = list.slice(0, S.listLimit);
+    if (!total) {
+      box.innerHTML = '<div class="empty">' + esc(t('empty')) + '</div>';
+      $('#more').hidden = true; $('#cntAll').textContent = '0'; return;
+    }
+    var html = '';
+    shown.forEach(function (it) {
+      var ph = S.photos[it.key];
+      html += '<button type="button" class="row' + (it.key === S.selKey ? ' cur' : '') + '" data-key="' + esc(it.key) + '">' +
+        '<span class="dot" style="background:' + colorOf(it.part) + '"></span>' +
+        '<span class="rm"><b>' + esc(it.item) + '</b><small>' + (it.code ? esc(it.code) + ' · ' : '') + esc(it.size || '—') + '</small></span>' +
+        '<span class="rb ' + (ph ? 'done' : 'none') + '">' + esc(ph ? t('badgeDone') : t('badgeNone')) + '</span></button>';
+    });
+    box.innerHTML = html;
+    $('#cntAll').textContent = t('listCount', { shown: shown.length, total: total });
+    var more = $('#more');
+    if (total > shown.length) { more.hidden = false; more.textContent = t('more') + ' (' + (total - shown.length) + ')'; }
+    else { more.hidden = true; }
+  }
+  function renderPhotoArea() {
+    var it = selectedItem();
+    var prev = $('#photoPrev'), metaEl = $('#photoMeta');
+    if (S.pendingPhoto) {
+      var p = S.pendingPhoto;
+      prev.innerHTML = '<img src="' + p.dataUrl + '" alt="photo preview">';
+      var m = t('photoMeta', { w: p.width, h: p.height, s: fmtSize(p.bytes) });
+      var o = '';
+      if (p.origBytes) {
+        var pct = Math.max(0, Math.round((1 - p.bytes / p.origBytes) * 100));
+        o = '<span class="ok">' + esc(t('savedSize', { a: fmtSize(p.origBytes), b: fmtSize(p.bytes), p: pct })) + '</span>';
+      }
+      metaEl.innerHTML = '<b>' + esc(m) + '</b>' + o;
+      $('#btnRetake').hidden = false; $('#btnClear').hidden = false;
+      if ($('#smallRow')) $('#smallRow').hidden = false;
+    } else {
+      prev.innerHTML = '<div class="ph-empty"><span class="ic">📷</span>' + esc(t('noPhotoYet')) + '</div>';
+      metaEl.innerHTML = '';
+      $('#btnRetake').hidden = true; $('#btnClear').hidden = true;
+      if ($('#smallRow')) $('#smallRow').hidden = true;
+    }
+    var box = $('#regPhotoBox');
+    var ph = it && S.photos[it.key];
+    if (ph) {
+      var m2 = (ph.uploader ? t('regBy') + ' ' + ph.uploader : '') + (ph.updatedAt ? (ph.uploader ? ' · ' : '') + ph.updatedAt : '');
+      box.hidden = false;
+      box.innerHTML = '<img src="' + esc(ph.thumbUrl || ph.url) + '" alt="registered photo" loading="lazy">' +
+        '<div class="rt"><b>' + esc(t('currentReg')) + ' · ' + esc(t('badgeDone')) + '</b>' + (m2 ? esc(m2) + '<br>' : '') + esc(t('replaceHint')) + '</div>';
+    } else { box.hidden = true; box.innerHTML = ''; }
+  }
+  function renderSent() {
+    var sb = $('#sentBox');
+    if (!S.sent) { sb.className = 'sentbox'; return; }
+    sb.className = 'sentbox on';
+    $('#sentTxt').innerHTML = '<b>' + esc(t('sentOk')) + '</b><span class="st">' + esc(S.sent.item) + (S.sent.code ? ' · ' + esc(S.sent.code) : '') + '</span>';
+    $('#btnNext').textContent = t('nextNoPhoto');
+    $('#btnAgain').textContent = t('shootAgain');
+  }
+  function updateSendBtn() {
+    var b = $('#btnSend');
+    b.disabled = !!(S.busy || !S.selKey);
+    b.className = 'send' + (S.busy ? ' busy' : '');
+    $('#sendTx').textContent = S.busy ? t('sending') : t('send');
+  }
+  function renderAll() {
+    renderStatic(); renderQr(); renderChips(); renderSel(); renderList(); renderPhotoArea(); renderSent(); updateSendBtn(); updateNet();
+  }
+
+  /* ---------- 선택 ---------- */
+  function resetFileInputs() { var a = $('#camIn'), b = $('#galIn'); if (a) a.value = ''; if (b) b.value = ''; }
+  function selectItem(key, scrollToStep2) {
+    if (!S.byKey[key]) return;
+    if (S.selKey !== key) { S.pendingPhoto = null; S.sent = null; resetFileInputs(); }
+    S.selKey = key;
+    msgErrClear();
+    renderAll();
+    if (scrollToStep2) { var el = $('#step2'); if (el) window.scrollTo(0, Math.max(0, el.offsetTop - 8)); }
+    else window.scrollTo(0, 0);
+  }
+  function nextUnphotographed(curKey) {
+    function attempt(list) {
+      if (!list || !list.length) return null;
+      var i = -1, k;
+      for (k = 0; k < list.length; k++) { if (list[k].key === curKey) { i = k; break; } }
+      for (var d = 1; d <= list.length; d++) {
+        var it = list[(i + d + list.length) % list.length];
+        if (!S.photos[it.key]) return it;
+      }
+      return null;
+    }
+    return attempt(visible()) || attempt(S.items);
+  }
+
+  /* ---------- 사진 처리 (캔버스 리사이즈: 최대 1000px · JPEG 0.72) ---------- */
+  function onFilePicked(file) {
+    if (!file) return;
+    var isImg = (file.type && file.type.indexOf('image/') === 0) || /\.(png|jpe?g|webp|bmp|gif|heic|heif)$/i.test(file.name || '');
+    if (!isImg) { msgErr(t('errImg')); return; }
+    var origBytes = file.size || 0;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var sc = Math.min(1, MAX_DIM / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          var cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cw, ch); cx.drawImage(img, 0, 0, cw, ch);
+          var dataUrl = cv.toDataURL('image/jpeg', JPEG_Q);
+          var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+          var pad = b64.charAt(b64.length - 1) === '=' ? (b64.charAt(b64.length - 2) === '=' ? 2 : 1) : 0;
+          var bytes = Math.floor(b64.length * 3 / 4) - pad;
+          S.pendingPhoto = { dataUrl: dataUrl, base64: b64, mimeType: 'image/jpeg', width: cw, height: ch, bytes: bytes, origBytes: origBytes, origW: w, origH: h };
+          msgErrClear();
+          renderPhotoArea(); updateSendBtn();
+        } catch (err) { msgErr(t('errRead')); }
+      };
+      img.onerror = function () { msgErr(t('errRead')); };
+      img.src = fr.result;
+    };
+    fr.onerror = function () { msgErr(t('errRead')); };
+    fr.readAsDataURL(file);
+  }
+
+  function makeFileName(it) {
+    function sf(s) { return String(s || '').replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40); }
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+    var st = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    return [sf(it.part), sf(it.code) || 'NOCODE', sf(it.item), sf(it.size), st].filter(Boolean).join('_').slice(0, 150) + '.jpg';
+  }
+
+  /* ---------- 전송 ---------- */
+  function doSend() {
+    if (S.busy) return;
+    var it = selectedItem();
+    if (!it) { msgErr(t('notReady')); return; }
+    if (!S.pendingPhoto) { msgErr(t('errNoPhoto')); return; }
+    var name = String(S.uploader || '').trim();
+    if (name.length < 2) { msgErr(t('errName')); var u = $('#uploader'); if (u) u.focus(); return; }
+    if (!API) { msgErr(t('errNet')); return; }
+    var p = S.pendingPhoto;
+    var payload = {
+      action: 'uploadItemPhoto', part: it.part, code: it.code, item: it.item, size: it.size,
+      uploader: name, photoBase64: p.base64, mimeType: p.mimeType, fileName: makeFileName(it)
+    };
+    S.busy = true; msgErrClear(); updateSendBtn();
+    fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var j = null; try { j = JSON.parse(txt); } catch (e) { }
+        if (!j || !j.ok) throw new Error((j && j.error) ? j.error : 'bad response');
+        try { localStorage.setItem(LS_NAME, name); S.uploader = name; } catch (e) { }
+        S.photos[it.key] = { key: it.key, fileId: j.fileId || '', url: j.url || '', thumbUrl: j.thumbUrl || j.url || '', uploader: j.uploader || name, updatedAt: j.updatedAt || '' };
+        saveRegistry();
+        S.pendingPhoto = null; resetFileInputs();
+        S.sent = { key: it.key, item: it.item, code: it.code, thumbUrl: S.photos[it.key].thumbUrl, replaced: !!j.replaced };
+        S.busy = false;
+        renderAll();
+        toast(t('sentOk'));
+        if (S.autoNext) {
+          var nx = nextUnphotographed(it.key);
+          if (nx) {
+            var mine = S.sent;
+            setTimeout(function () { if (S.sent === mine) selectItem(nx.key); }, 900);
+          } else { toast(t('allDone')); }
+        }
+      })
+      .catch(function (err) {
+        S.busy = false; updateSendBtn();
+        var m = (err && err.message) ? err.message : '';
+        if (m && m !== 'bad response' && m !== 'Failed to fetch' && m !== 'Load failed') msgErr(t('errServer') + m);
+        else msgErr(t('errNet'));
+      });
+  }
+
+  /* ---------- 언어 ---------- */
+  function setLang(l) {
+    if (l !== 'en' && l !== 'bn' && l !== 'kr') return;
+    S.lang = l; try { localStorage.setItem(LS_LANG, l); } catch (e) { }
+    renderAll();
+  }
+
+  /* ---------- 초기화 ---------- */
+  function init() {
+    loadSnapshot();
+    loadRegistry();
+    try { var l = localStorage.getItem(LS_LANG) || localStorage.getItem(LS_LANG2); if (l === 'en' || l === 'bn' || l === 'kr') S.lang = l; } catch (e) { }
+    try { S.uploader = localStorage.getItem(LS_NAME) || ''; } catch (e) { }
+    S.qrParams = readQrParams();
+    $('#uploader').value = S.uploader;
+    $('#uploader').addEventListener('input', function (e) { S.uploader = e.target.value; });
+
+    var qTimer = null;
+    $('#q').addEventListener('input', function (e) {
+      var v = e.target.value; $('#qClear').hidden = !v;
+      clearTimeout(qTimer); qTimer = setTimeout(function () { S.q = v; S.listLimit = 30; renderList(); }, 120);
+    });
+    $('#qClear').addEventListener('click', function () { $('#q').value = ''; S.q = ''; $('#qClear').hidden = true; S.listLimit = 30; renderList(); });
+
+    $('#photoChips').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-f]') : null; if (!b) return; S.filter = b.getAttribute('data-f'); S.listLimit = 30; renderAll(); });
+    $('#partChips').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-p]') : null; if (!b) return; S.partFilter = b.getAttribute('data-p'); S.listLimit = 30; renderAll(); });
+    $('#list').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.row') : null; if (!b) return; selectItem(b.getAttribute('data-key'), true); });
+    $('#more').addEventListener('click', function () { S.listLimit += 30; renderList(); });
+
+    $('#camIn').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; onFilePicked(f); e.target.value = ''; });
+    $('#galIn').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; onFilePicked(f); e.target.value = ''; });
+    $('#btnRetake').addEventListener('click', function () { var el = $('#camIn'); if (el) el.click(); });
+    $('#btnClear').addEventListener('click', function () { S.pendingPhoto = null; resetFileInputs(); renderPhotoArea(); updateSendBtn(); });
+
+    $('#autoNext').addEventListener('change', function (e) { S.autoNext = !!e.target.checked; });
+    $('#btnSend').addEventListener('click', doSend);
+    $('#btnNext').addEventListener('click', function () { var nx = nextUnphotographed(S.selKey); if (nx) selectItem(nx.key); else toast(t('allDone')); });
+    $('#btnAgain').addEventListener('click', function () { S.sent = null; renderAll(); var el = $('#step2'); if (el) window.scrollTo(0, Math.max(0, el.offsetTop - 8)); });
+
+    Array.prototype.forEach.call(document.querySelectorAll('#langSeg .lang-btn'), function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+    });
+
+    trySelectQr();
+    renderAll();
+
+    if (API) {
+      var p1 = loadItems().catch(function () { S.live = false; S.loading = false; });
+      var p2 = loadPhotos().catch(function () { S.photosLive = false; S.loading = false; });
+      Promise.all([p1, p2]).then(function () { S.loading = false; renderAll(); });
+    } else { S.loading = false; renderAll(); }
+  }
+
+  // 테스트·자동화용 훅
+  window.__mpp = { S: S, snap: SNAP, select: selectItem, send: doSend, visible: visible, counts: counts, t: t, setLang: setLang, renderAll: renderAll, findItemByQuery: findItemByQuery, nextUnphotographed: nextUnphotographed, apiGet: apiGet };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
