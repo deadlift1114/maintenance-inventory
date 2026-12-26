@@ -848,6 +848,8 @@ const PLACE_FIX={
 function logPrice_(v){if(v===null||v===undefined||v==='')return null;const n=+v;return isNaN(n)?null:n}
 function logCur_(v){const c=String(v||'').toUpperCase();return CURS.includes(c)?c:''}
 const fixPlace=v=>{const s=String(v==null?'':v).trim();return s?PLACE_FIX[s.toLowerCase()]||s:''};
+/* Remarks 에 승인 시 자동으로 붙던 작업자 태그([작업자 이름 · PM...])는 화면·CSV 에서 제거합니다 (실제 비고만 표시) */
+const cleanRm=s=>String(s==null?'':s).replace(/\s*\[작업자\s+[^\]]*\]/g,'').trim();
 function build(){
   const OVx=MODE==='api'?{logs:[],edits:{},newItems:[],prices:{}}:mergedOv();
   ITEMS=[];BYKEY={};
@@ -1639,7 +1641,7 @@ function puLedgerTable(it,idx,grp,before,after){
     const open=before.get(ls[0].seq);
     r.push(`<tr class="pu-carry"><td>${mon}-01</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="n">${fmt(open)}</td><td>전월이월</td></tr>`);
     ls.forEach(l=>{
-      r.push(`<tr><td>${esc(l.date)}</td><td>${esc(l.zone)}</td><td>${esc(l.bn)}</td><td>${esc(l.bno)}</td><td>${esc(l.room)}</td><td class="n">${l.in?fmt(l.in):''}</td><td class="n">${l.out?fmt(l.out):''}</td><td class="n">${fmt(after.get(l.seq))}</td><td class="tl">${esc(l.rm||'')}</td></tr>`);
+      r.push(`<tr><td>${esc(l.date)}</td><td>${esc(l.zone)}</td><td>${esc(l.bn)}</td><td>${esc(l.bno)}</td><td>${esc(l.room)}</td><td class="n">${l.in?fmt(l.in):''}</td><td class="n">${l.out?fmt(l.out):''}</td><td class="n">${fmt(after.get(l.seq))}</td><td class="tl">${esc(cleanRm(l.rm))}</td></tr>`);
     });
     const inS=ls.reduce((s,l)=>s+l.in,0), outS=ls.reduce((s,l)=>s+l.out,0);
     r.push(`<tr class="pu-sub"><td colspan="5">Sub total / ${MON[+mon.slice(5,7)]}</td><td class="n">${inS?fmt(inS):''}</td><td class="n">${fmt(outS)}</td><td class="n">${fmt(after.get(ls[ls.length-1].seq))}</td><td></td></tr>`);
@@ -1831,12 +1833,12 @@ function poPrint(){
 /* ================== 이력 ================== */
 function logsFiltered(){
   const q=S.lgQ.trim().toLowerCase();
-  return LOGS.filter(l=>(S.part==='ALL'||l.it.part===S.part)&&(S.lgType==='ALL'||(S.lgType==='IN'?l.in>0:l.out>0))&&(S.lgMonth==='ALL'||l.date.startsWith(S.lgMonth))&&(!q||(l.it.item+' '+l.it.code+' '+l.zone+' '+l.bn+' '+l.bno+' '+l.room+' '+l.rm).toLowerCase().includes(q)));
+  return LOGS.filter(l=>(S.part==='ALL'||l.it.part===S.part)&&(S.lgType==='ALL'||(S.lgType==='IN'?l.in>0:l.out>0))&&(S.lgMonth==='ALL'||l.date.startsWith(S.lgMonth))&&(!q||(l.it.item+' '+l.it.code+' '+l.zone+' '+l.bn+' '+l.bno+' '+l.room+' '+cleanRm(l.rm)).toLowerCase().includes(q)));
 }
 function vLogs(){
   const all=logsFiltered(),list=all.slice(0,S.lgLimit);
   return `<div class="card"><div class="filters"><input class="inp" id="lgq" placeholder="품명 · 코드 · 장소 · 비고 검색" value="${esc(S.lgQ)}" style="min-width:260px"><select class="sel sm" data-act="lgMonth"><option value="ALL">전체 기간</option>${MONTHS.map(m=>`<option value="${m}" ${S.lgMonth===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select><select class="sel sm" data-act="lgType"><option value="ALL">입·출고 전체</option><option value="OUT" ${S.lgType==='OUT'?'selected':''}>출고</option><option value="IN" ${S.lgType==='IN'?'selected':''}>입고</option></select><button class="btn" data-act="csvLogs">CSV 내보내기</button><small style="color:var(--muted)">${all.length.toLocaleString()}건</small></div>
-  <div class="tw"><table><thead><tr><th>Date</th><th>구분</th><th>파트</th><th>CODE</th><th>Item</th><th class="n">수량</th><th>ZONE</th><th>BUILDING NAME</th><th>NO</th><th>ROOM</th><th>Remarks</th><th></th></tr></thead><tbody>${list.map(l=>{const p=PM[l.it.part];return `<tr><td style="white-space:nowrap">${l.date}</td><td><span class="badge ${l.in>0?'b-in':'b-out'}">${l.in>0?'입고':'출고'}</span></td><td><span style="color:${p.c};font-weight:700">${p.ko}</span></td><td style="color:var(--muted)">${esc(l.it.code)}</td><td class="click" data-act="item" data-id="${l.it.id}" style="cursor:pointer"><b style="font-weight:600">${esc(l.it.item)}</b> <small style="color:var(--muted)">${esc(l.it.size)}</small></td><td class="n"><b>${l.in>0?'+'+fmt(l.in):'-'+fmt(l.out)}</b></td><td>${esc(l.zone)||'-'}</td><td>${esc(l.bn)||'-'}</td><td>${esc(l.bno)||'-'}</td><td>${esc(l.room)||'-'}</td><td>${esc(l.rm)||''}</td><td style="white-space:nowrap">${l.mine&&isAdmin()?`<span style="display:inline-flex;align-items:center;gap:3px"><button class="btn sm" style="padding:3px 8px;font-size:11.5px" title="이력 수정" data-act="editLog" data-id="${l.id}">수정</button><button class="x" style="width:26px;height:26px;font-size:15px" title="삭제" data-act="delLog" data-id="${l.id}">✕</button></span>`:''}</td></tr>`}).join('')||'<tr><td colspan="12" style="text-align:center;padding:20px;color:var(--muted)">이력이 없습니다.</td></tr>'}</tbody></table></div>
+  <div class="tw"><table><thead><tr><th>Date</th><th>구분</th><th>파트</th><th>CODE</th><th>Item</th><th class="n">수량</th><th>ZONE</th><th>BUILDING NAME</th><th>NO</th><th>ROOM</th><th>Remarks</th><th></th></tr></thead><tbody>${list.map(l=>{const p=PM[l.it.part];return `<tr><td style="white-space:nowrap">${l.date}</td><td><span class="badge ${l.in>0?'b-in':'b-out'}">${l.in>0?'입고':'출고'}</span></td><td><span style="color:${p.c};font-weight:700">${p.ko}</span></td><td style="color:var(--muted)">${esc(l.it.code)}</td><td class="click" data-act="item" data-id="${l.it.id}" style="cursor:pointer"><b style="font-weight:600">${esc(l.it.item)}</b> <small style="color:var(--muted)">${esc(l.it.size)}</small></td><td class="n"><b>${l.in>0?'+'+fmt(l.in):'-'+fmt(l.out)}</b></td><td>${esc(l.zone)||'-'}</td><td>${esc(l.bn)||'-'}</td><td>${esc(l.bno)||'-'}</td><td>${esc(l.room)||'-'}</td><td>${esc(cleanRm(l.rm))}</td><td style="white-space:nowrap">${l.mine&&isAdmin()?`<span style="display:inline-flex;align-items:center;gap:3px"><button class="btn sm" style="padding:3px 8px;font-size:11.5px" title="이력 수정" data-act="editLog" data-id="${l.id}">수정</button><button class="x" style="width:26px;height:26px;font-size:15px" title="삭제" data-act="delLog" data-id="${l.id}">✕</button></span>`:''}</td></tr>`}).join('')||'<tr><td colspan="12" style="text-align:center;padding:20px;color:var(--muted)">이력이 없습니다.</td></tr>'}</tbody></table></div>
   ${all.length>S.lgLimit?`<div style="text-align:center;margin-top:10px"><button class="btn" data-act="more">더 보기 (+${Math.min(150,all.length-S.lgLimit)})</button></div>`:''}</div>`;
 }
 
@@ -1951,7 +1953,7 @@ function openItem(id){
   <h3 style="font-size:13.5px;margin-bottom:6px">월별 입·출고 추이</h3><div class="mini" style="height:80px">${ser.map((m,i)=>`<div style="display:flex;gap:2px;align-items:flex-end;height:100%;background:none" title="${mLabel(m)} 출고 ${vals[i]} / 입고 ${ins[i]}"><div style="flex:1;height:${Math.max(2,vals[i]/mx*100)}%;background:${p.c}"></div><div style="flex:1;height:${Math.max(2,ins[i]/mx*100)}%;background:#9db8e6"></div></div>`).join('')}</div><div class="mlab">${ser.map(m=>`<span>${+m.slice(5)}월</span>`).join('')}</div><div class="legend" style="margin:6px 0 14px"><span><i style="background:${p.c}"></i>출고</span><span><i style="background:#9db8e6"></i>입고</span></div>
   <h3 style="font-size:13.5px;margin-bottom:6px">어디에 사용했나 (사용처별 출고)</h3>
   <div class="tw free" style="margin-bottom:14px"><table><thead><tr><th>사용처 (ZONE · 건물 · 번호 · 호실)</th><th class="n">수량</th><th class="n">횟수</th><th>최근</th></tr></thead><tbody>${pl.map(o=>`<tr><td>${esc(o.k)}</td><td class="n"><b>${fmt(o.q)}</b></td><td class="n">${o.n}</td><td>${o.last}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:14px">출고 이력이 없습니다.</td></tr>'}</tbody></table></div>
-  <h3 style="font-size:13.5px;margin-bottom:6px">최근 이력</h3><div class="tw free"><table><thead><tr><th>일자</th><th>구분</th><th class="n">수량</th><th>사용처</th><th>비고</th></tr></thead><tbody>${it.logs.slice(0,10).map(l=>`<tr><td>${l.date}</td><td><span class="badge ${l.in>0?'b-in':'b-out'}">${l.in>0?'입고':'출고'}</span></td><td class="n"><b>${l.in>0?'+'+fmt(l.in):'-'+fmt(l.out)}</b></td><td>${esc(l.out>0?placeFull(l):'')}</td><td>${esc(l.rm)}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px">이력 없음</td></tr>'}</tbody></table></div>
+  <h3 style="font-size:13.5px;margin-bottom:6px">최근 이력</h3><div class="tw free"><table><thead><tr><th>일자</th><th>구분</th><th class="n">수량</th><th>사용처</th><th>비고</th></tr></thead><tbody>${it.logs.slice(0,10).map(l=>`<tr><td>${l.date}</td><td><span class="badge ${l.in>0?'b-in':'b-out'}">${l.in>0?'입고':'출고'}</span></td><td class="n"><b>${l.in>0?'+'+fmt(l.in):'-'+fmt(l.out)}</b></td><td>${esc(l.out>0?placeFull(l):'')}</td><td>${esc(cleanRm(l.rm))}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px">이력 없음</td></tr>'}</tbody></table></div>
   ${isAdmin()?`<div style="margin-top:14px;display:flex;gap:8px"><button class="btn pri" data-act="entryItem" data-id="${it.id}">이 자재 출고 등록</button><button class="btn" data-act="entryItemIn" data-id="${it.id}">입고 등록</button></div>`:`<div style="margin-top:14px"><button class="btn" data-act="adminIn">🔒 입·출고 등록은 관리자 로그인 후 가능합니다</button></div>`}</div>`;
   $('#modal').classList.add('on');$('#veil').classList.add('on');pushOv();
 }
@@ -2067,7 +2069,7 @@ function openEditLog(id){
       <div class="fg"><label>BUILDING NO</label><input class="inp" id="lgBno" value="${esc(l.bno)}" placeholder="예: 30"></div>
       <div class="fg"><label>ROOM NO</label><input class="inp" id="lgRoom" value="${esc(l.room)}" placeholder="예: 19, Toilet"></div>
     </div>
-    <div class="fg"><label>Remarks (비고 / 담당자)</label><input class="inp" id="lgRm" value="${esc(l.rm)}" placeholder="예: 교체 / 12월03일 입고"></div>
+    <div class="fg"><label>Remarks (비고 / 담당자)</label><input class="inp" id="lgRm" value="${esc(cleanRm(l.rm))}" placeholder="예: 교체 / 12월03일 입고"></div>
     <datalist id="dlZone">${uniq(x=>x.zone).map(z=>`<option value="${esc(z)}">`).join('')}</datalist><datalist id="dlBn">${uniq(x=>x.bn).map(z=>`<option value="${esc(z)}">`).join('')}</datalist>
     <div id="lgPreview" style="font-size:12.5px;color:var(--muted);margin:2px 0 6px"></div>
     <p class="note" style="margin:0 0 8px">수정하면 기존 구분·수량을 되돌린 뒤 새 값만큼 현재고가 즉시 보정됩니다.${MODE==='api'?' (입력자: '+esc(ADM.name||'')+')':''}</p>
@@ -2130,7 +2132,7 @@ function csvParse(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');
   if(c||r.length){r.push(c);rows.push(r)}return rows}
 const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function dl(name,text,type='text/csv;charset=utf-8'){const b=new Blob(['﻿'+text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-function logsCSV(list){return ['Date,Type,Part,Material CODE,Item,Size,Qty,Unit price,Currency,ZONE,BUILDING NAME,BUILDING NO,ROOM NO,Remarks',...list.map(l=>[l.date,l.in>0?'IN':'OUT',l.it.part,l.it.code,l.it.item,l.it.size,l.in>0?l.in:l.out,l.price==null?'':l.price,l.price==null?'':l.cur,l.zone,l.bn,l.bno,l.room,l.rm].map(q).join(','))].join('\n')}
+function logsCSV(list){return ['Date,Type,Part,Material CODE,Item,Size,Qty,Unit price,Currency,ZONE,BUILDING NAME,BUILDING NO,ROOM NO,Remarks',...list.map(l=>[l.date,l.in>0?'IN':'OUT',l.it.part,l.it.code,l.it.item,l.it.size,l.in>0?l.in:l.out,l.price==null?'':l.price,l.price==null?'':l.cur,l.zone,l.bn,l.bno,l.room,cleanRm(l.rm)].map(q).join(','))].join('\n')}
 function importItems(file){
   if(!isAdmin())return needAdmin();
   const rd=new FileReader();rd.onload=async e=>{
