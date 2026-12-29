@@ -91,6 +91,21 @@ input{font:inherit}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:10px 18px;box-shadow:0 8px 26px rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:.22s;z-index:200;max-width:92vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 .toast button{margin-left:10px;background:var(--brand);border:0;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal-box{background:#fff;border-radius:16px;max-width:900px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,23,42,.4);overflow:hidden}
+.modal-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.modal-head b{font-size:15px}
+.modal-sub{font-size:12px;color:var(--muted);flex:1;min-width:140px}
+.modal-tools{display:flex;gap:8px;padding:10px 16px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.modal-body{overflow:auto;padding:0 16px 16px}
+.umtable{width:100%;border-collapse:collapse;font-size:12px}
+.umtable th,.umtable td{padding:7px 8px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top}
+.umtable th{position:sticky;top:0;background:#f8fafc;font-size:11px;color:#475569;white-space:nowrap}
+.umtable code{font-size:11px;color:#334155;word-break:break-all}
+.umtable .rs{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.umtable .rs.dup{background:#fef3c7;color:#92400e}
+.umtable .rs.nf{background:#fee2e2;color:#991b1b}
 .savenote{font-size:11.5px;color:#94a3b8}
 @media (max-width:760px){
   .app{padding:0 10px 50px}
@@ -170,6 +185,7 @@ input{font:inherit}
       <input type="file" id="loadFile" accept=".json,application/json" hidden>
       <button type="button" class="btn dark" id="btnLive">↻ 라이브 새로고침</button>
       <button type="button" class="btn" id="btnSheetPhotos">📷 시트 사진 불러오기</button>
+      <button type="button" class="btn" id="btnUnmatched" hidden>⚠ 미매칭 사진 <span id="umCnt"></span></button>
       <button type="button" class="btn" id="btnReset">♻ 초기화</button>
       <button type="button" class="btn primary" id="btnPrint">🖨 A4 2×2 인쇄 · PDF 저장</button>
       <div class="stats">
@@ -188,7 +204,7 @@ input{font:inherit}
     · 사진 입력란을 클릭하거나 사진 파일을 끌어다 놓으면 자동 축소되어 사진이 들어가고 인쇄에도 그대로 나옵니다.
     · QR에는 <code>worker-input.html?part=…&amp;code=…&amp;item=…&amp;size=…</code> 링크가 담깁니다.
     · 편집 내용은 브라우저에 자동 저장되며, <b>JSON 저장/불러오기</b>로 다른 PC에서도 그대로 이어서 편집할 수 있습니다.
-    · <b>📷 시트 사진 불러오기</b>는 작업자가 <code>tcn-material-photo.html</code>에서 올린 실물 사진(구글 시트 <code>ItemPhotos</code>)을 카드 사진란에 자동으로 채웁니다.
+    · <b>📷 시트 사진 불러오기</b>는 작업자가 <code>tcn-material-photo.html</code>에서 올린 실물 사진(구글 시트 <code>ItemPhotos</code>)을 카드 사진란에 채웁니다. <b>화면을 열면 자동으로 불러오며</b>, 옛 라벨 키 사진은 같은 파트+코드 → 같은 파트+품명·규격 순으로 폴백 매칭합니다(이미 사진이 있는 카드는 덮어쓰지 않음).
     · 인쇄 창에서 <b>용지 A4 · 방향 가로 · 배경 그래픽 켜기 · 여백 없음</b>으로 설정하면 PDF와 같은 2×2 배치로 출력됩니다.
   </div>
 
@@ -200,6 +216,20 @@ input{font:inherit}
   <div id="cards"></div>
 </div>
 
+<div id="unmatchedModal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="umTitle">
+    <div class="modal-head">
+      <b id="umTitle">미매칭 사진 목록</b>
+      <span class="modal-sub" id="umSub"></span>
+      <button type="button" class="btn" id="umClose">닫기</button>
+    </div>
+    <div class="modal-tools">
+      <button type="button" class="btn" id="umCopy">📋 목록 복사</button>
+      <button type="button" class="btn" id="umCsv">⬇ CSV 다운로드</button>
+    </div>
+    <div class="modal-body" id="umBody"></div>
+  </div>
+</div>
 <div id="toast" class="toast"></div>
 <div id="printRoot"></div>
 
@@ -571,7 +601,7 @@ function toast(msg, action){
   el.innerHTML = esc(msg) + (action ? ' <button type="button" id="toastBtn">'+esc(action.label)+'</button>' : '');
   el.classList.add('on');
   if(action && $('#toastBtn')) $('#toastBtn').onclick = function(){ el.classList.remove('on'); action.fn(); };
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); }, action?5200:2600);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); }, action?9000:2600);
 }
 
 /* ---------- QR ---------- */
@@ -939,36 +969,180 @@ function liveRefresh(opts){
 function sheetPhotoKey(p, c, i, s){
   return [p, c, i, s].map(function(x){ return String(x==null?'':x).replace(/\s+/g,' ').trim(); }).join('|');
 }
-function sheetPhotos(){
-  var btn = $('#btnSheetPhotos'); if(!API_URL){ toast('라이브 주소가 없습니다'); return; }
-  if(btn){ btn.disabled = true; btn.textContent = '사진 불러오는 중…'; }
-  fetch(API_URL + (API_URL.indexOf('?')>=0?'&':'?') + 'action=listItemPhotos&_=' + Date.now(), {cache:'no-store'})
-    .then(function(r){ return r.text(); })
+function normLc(x){ return String(x==null?'':x).replace(/\s+/g,' ').trim().toLowerCase(); }
+/* 규격 호환: 같거나 한쪽이 다른 쪽을 포함(공백·대소문자 무시), 또는 숫자 토큰이 같은 순서로 일치(D32*25 ↔ D32*D25) */
+function sizeCompatE(a, b){
+  var x = normLc(a), y = normLc(b);
+  if(!x || !y) return false;
+  if(x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return true;
+  var na = x.match(/\d+/g) || [], nb = y.match(/\d+/g) || [];
+  return !!(na.length && na.length === nb.length && na.join(',') === nb.join(','));
+}
+function itemSimE(a, b){
+  var x = normLc(a), y = normLc(b);
+  if(x === y) return 1;
+  if(!x || !y) return 0;
+  var ta = x.split(/[^a-z0-9가-힣]+/).filter(Boolean), tb = y.split(/[^a-z0-9가-힣]+/).filter(Boolean);
+  if(!ta.length || !tb.length) return 0;
+  var seen = {}, inter = 0, uni = {};
+  ta.forEach(function(w){ uni[w] = 1; if(tb.indexOf(w) >= 0 && !seen[w]){ inter++; seen[w] = 1; } });
+  tb.forEach(function(w){ uni[w] = 1; });
+  return inter / Object.keys(uni).length;
+}
+function photoScoreE(p, it){
+  var s = 0;
+  if(normLc(p.item) === normLc(it.item)) s += 10;
+  s += itemSimE(p.item, it.item) * 6;
+  if(sizeCompatE(p.size, it.size)) s += (normLc(p.size) === normLc(it.size) ? 5 : 3);
+  return s;
+}
+/* 정확 키 실패 시 폴백 대상 — 사진이 아직 없는 카드만 고른다(이미 사진이 있는 카드는 덮어쓰지 않고 스킵).
+   ① 같은 파트+코드(규격 호환, 여럿이면 품명·규격 유사도) → ② 같은 파트+품명(대소문자·연속공백 무시)+규격 */
+function findPhotoTarget(p, used, url){
+  var P = normLc(p.part), C = normLc(p.code), I = normLc(p.item), Z = normLc(p.size);
+  var codeCands = [];
+  if(C){
+    codeCands = S.items.filter(function(it){ return normLc(it.part) === P && normLc(it.code) === C; });
+    var okSize = codeCands.filter(function(it){ return !Z || !normLc(it.size) || sizeCompatE(Z, it.size); });
+    var free = okSize.filter(function(it){ return !it.photo && !used[it.id]; });
+    if(free.length){
+      free.sort(function(a, b){ return photoScoreE(p, b) - photoScoreE(p, a); });
+      return { item: free[0], how: 'code' };
+    }
+    if(url && okSize.length && okSize.some(function(it){ return it.photo === url; })) return { already: true };
+    if(okSize.length && okSize.some(function(it){ return it.photo || used[it.id]; })) return { reason: 'duplicate' };
+  }
+  if(I){
+    var nameCands = S.items.filter(function(it){ return normLc(it.part) === P && normLc(it.item) === I && normLc(it.size) === Z; });
+    if(nameCands.length){
+      var free2 = nameCands.filter(function(it){ return !it.photo && !used[it.id]; });
+      if(free2.length) return { item: free2[0], how: 'name+size' };
+      if(url && nameCands.some(function(it){ return it.photo === url; })) return { already: true };
+      return { reason: 'duplicate' };
+    }
+  }
+  if(codeCands.length) return { reason: 'duplicate' };
+  return { reason: 'notfound' };
+}
+var sheetBusy = null;
+function sheetPhotos(opts){
+  opts = opts || {};
+  var btn = $('#btnSheetPhotos');
+  if(!API_URL){ toast('라이브 주소가 없습니다'); return Promise.resolve(null); }
+  if(sheetBusy) return sheetBusy;
+  if(btn){ btn.disabled = true; if(!opts.auto) btn.textContent = '사진 불러오는 중…'; }
+  sheetBusy = fetch(API_URL + (API_URL.indexOf('?')>=0?'&':'?') + 'action=listItemPhotos&_=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
     .then(function(txt){
       var j = null; try{ j = JSON.parse(txt); }catch(e){}
       if(!j || !j.ok || !Array.isArray(j.photos)) throw new Error((j && j.error) || '응답 형식 오류');
       var byKey = new Map();
       S.items.forEach(function(it){ var k = sheetPhotoKey(it.part, it.code, it.item, it.size); if(!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(it); });
-      var matched = 0, filled = 0, replaced = 0, failed = 0, same = 0;
+      var st = { total: j.photos.length, matched: 0, filledExact: 0, replaced: 0, same: 0, fallback: 0, duplicate: 0, notfound: 0 };
+      var orphans = [];
+      /* 1차: 정확 키 매칭 */
       j.photos.forEach(function(p){
         var url = String(p.thumbUrl || p.url || '').trim();
-        if(!url){ failed++; return; }
+        var k = p.key || sheetPhotoKey(p.part, p.code, p.item, p.size);
+        if(!url){ orphans.push({ p: p, key: k, reason: 'no-url' }); return; }
         var list = byKey.get(sheetPhotoKey(p.part, p.code, p.item, p.size));
-        if(!list || !list.length){ failed++; return; }
-        matched++;
+        if(!list || !list.length){ orphans.push({ p: p, key: k, url: url }); return; }
+        st.matched++;
         list.forEach(function(it){
-          if(it.photo === url){ same++; return; }
-          if(it.photo) replaced++; else filled++;
+          if(it.photo === url){ st.same++; return; }
+          if(it.photo){ st.replaced++; } else { st.filledExact++; }
           it.photo = url;
         });
       });
-      if(matched){ render(); saveState(); }
-      toast('시트 사진 불러오기 — 매칭 ' + matched + '건 · 신규 ' + filled + '건' + (replaced ? ' · 교체 ' + replaced + '건' : '') + ' · 실패 ' + failed + '건' + (same ? ' (이미 같은 사진 ' + same + '건)' : ''));
+      /* 2차: 정확 키가 없는 사진(옛 라벨 키)을 폴백 매칭 */
+      var used = {}, unmatched = [], recovered = [], kept = [];
+      orphans.forEach(function(o){
+        var p = o.p;
+        if(o.reason === 'no-url'){
+          st.notfound++;
+          unmatched.push({ key:o.key, part:String(p.part||''), code:String(p.code==null?'':p.code), item:String(p.item||''), size:String(p.size||''), uploader:String(p.uploader||''), updatedAt:String(p.updatedAt||''), reason:'no-url' });
+          return;
+        }
+        var t = findPhotoTarget(p, used, o.url);
+        if(t.item){
+          used[t.item.id] = true;
+          t.item.photo = o.url;
+          st.fallback++;
+          recovered.push({ key:o.key, to: sheetPhotoKey(t.item.part, t.item.code, t.item.item, t.item.size), how:t.how });
+        }else if(t.already){
+          st.same++; kept.push(o.key);       // 전에 폴백으로 붙인 사진이 그대로 유지됨
+        }else{
+          if(t.reason === 'duplicate') st.duplicate++; else st.notfound++;
+          unmatched.push({ key:o.key, part:String(p.part||''), code:String(p.code==null?'':p.code), item:String(p.item||''), size:String(p.size||''), uploader:String(p.uploader||''), updatedAt:String(p.updatedAt||''), reason:t.reason || 'notfound' });
+        }
+      });
+      st.failed = unmatched.length;
+      S.photoSync = { at:new Date().toISOString(), mode: opts.auto ? 'auto' : 'manual', total:st.total, matched:st.matched, filled:st.filledExact, replaced:st.replaced, same:st.same, fallback:st.fallback, duplicate:st.duplicate, notfound:st.notfound, failed:st.failed, unmatched:unmatched, recovered:recovered, kept:kept };
+      render(); saveState();
+      var ub = $('#btnUnmatched'), uc = $('#umCnt');
+      if(ub){ if(st.failed){ ub.hidden = false; if(uc) uc.textContent = st.failed; } else { ub.hidden = true; } }
+      var msg = '시트 사진 불러오기 — 매칭 ' + st.matched + '건 · 신규 ' + st.filledExact + '건' + (st.fallback ? ' · 폴백 복구 ' + st.fallback + '건' : '') + (st.replaced ? ' · 교체 ' + st.replaced + '건' : '') + ' · 실패 ' + st.failed + '건' + (st.same ? ' (이미 같은 사진 ' + st.same + '건)' : '');
+      toast(msg, st.failed ? { label:'미매칭 목록 보기', fn: openUnmatchedModal } : null);
+      return st;
     })
     .catch(function(err){
-      toast('시트 사진 불러오기 실패 — ' + (err && err.message ? err.message : '네트워크 오류'));
+      toast('시트 사진 불러오기 실패 — ' + (err && err.message ? err.message : '네트워크 오류') + ' · 📷 버튼을 다시 눌러 주세요');
+      return null;
     })
-    .then(function(){ if(btn){ btn.disabled = false; btn.textContent = '📷 시트 사진 불러오기'; } });
+    .then(function(res){ sheetBusy = null; if(btn){ btn.disabled = false; btn.textContent = '📷 시트 사진 불러오기'; } return res; });
+  return sheetBusy;
+}
+
+/* ---------- 미매칭 사진 목록 모달 ---------- */
+function openUnmatchedModal(){
+  var ps = S.photoSync; if(!ps) return;
+  var modal = $('#unmatchedModal'); if(!modal) return;
+  var sub = $('#umSub'), body = $('#umBody');
+  if(sub) sub.textContent = '실패 ' + ps.failed + '건 · 이미 사진 있음(중복) ' + ps.duplicate + '건 · 현재 목록에 없음 ' + ps.notfound + '건';
+  var html = '<table class="umtable"><thead><tr><th>#</th><th>사진 키 (등록 당시)</th><th>등록자</th><th>날짜</th><th>사유</th></tr></thead><tbody>';
+  ps.unmatched.forEach(function(u, i){
+    var rsn = u.reason === 'duplicate' ? '<span class="rs dup">이미 사진 있음(중복)</span>' : (u.reason === 'no-url' ? '<span class="rs nf">사진 주소 없음</span>' : '<span class="rs nf">현재 목록에 없음</span>');
+    html += '<tr><td>' + (i+1) + '</td><td><code>' + esc(u.key) + '</code></td><td>' + esc(u.uploader || '—') + '</td><td>' + esc(u.updatedAt || '—') + '</td><td>' + rsn + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  if(body) body.innerHTML = html;
+  modal.hidden = false;
+}
+function closeUnmatchedModal(){ var m = $('#unmatchedModal'); if(m) m.hidden = true; }
+function unmatchedTsv(){
+  var ps = S.photoSync; if(!ps) return '';
+  var lines = ['key\tuploader\tupdatedAt\treason'];
+  ps.unmatched.forEach(function(u){ lines.push([u.key, u.uploader || '', u.updatedAt || '', u.reason || 'notfound'].join('\t')); });
+  return lines.join('\n');
+}
+function fallbackCopy(txt){
+  try{
+    var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok = document.execCommand('copy'); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+function copyUnmatched(){
+  var txt = unmatchedTsv(); if(!txt) return;
+  var done = function(){ toast('미매칭 목록을 복사했습니다 (' + (S.photoSync ? S.photoSync.failed : 0) + '건)'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ if(fallbackCopy(txt)) done(); else toast('복사가 차단되었습니다 — CSV 다운로드를 사용하세요'); });
+  }else if(fallbackCopy(txt)) done();
+  else toast('복사가 차단되었습니다 — CSV 다운로드를 사용하세요');
+}
+function csvUnmatched(){
+  var ps = S.photoSync; if(!ps) return;
+  var lines = ['No,key,uploader,updatedAt,reason'];
+  ps.unmatched.forEach(function(u, i){
+    var cells = [i+1, u.key, u.uploader || '', u.updatedAt || '', u.reason || 'notfound'].map(function(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; });
+    lines.push(cells.join(','));
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'BNCP_사진_미매칭목록_' + todayStr() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  toast('미매칭 목록 CSV 저장 (' + ps.failed + '건)');
 }
 
 /* ---------- 인쇄 (A4 가로 297×210mm · 2×2) ---------- */
@@ -1085,6 +1259,12 @@ function init(){
   $('#btnPrint').addEventListener('click', doPrint);
   $('#btnLive').addEventListener('click', liveRefresh);
   $('#btnSheetPhotos').addEventListener('click', sheetPhotos);
+  $('#btnUnmatched').addEventListener('click', openUnmatchedModal);
+  $('#umClose').addEventListener('click', closeUnmatchedModal);
+  $('#umCopy').addEventListener('click', copyUnmatched);
+  $('#umCsv').addEventListener('click', csvUnmatched);
+  $('#unmatchedModal').addEventListener('click', function(e){ if(e.target === this) closeUnmatchedModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeUnmatchedModal(); });
   $('#btnReset').addEventListener('click', function(){
     if(!window.confirm('내장 스냅샷(2026-12-26 18:51, 779건) 상태로 되돌립니다. 편집 내용이 사라집니다. 계속할까요?')) return;
     try{ localStorage.removeItem(LS_KEY); }catch(e){}
@@ -1094,10 +1274,10 @@ function init(){
   });
 
   // 테스트/자동화용 훅
-  window.__editor = { S:S, visible:visible, printSet:printSet, buildUrl:buildUrl, buildPrint:buildPrint, exportJSON:exportJSON, doPrint:doPrint, liveRefresh:liveRefresh, drawQR:drawQR, setSyncPill:setSyncPill, key4:key4, sheetPhotos:sheetPhotos, sheetPhotoKey:sheetPhotoKey, addCard:addCard, saveState:saveState };
+  window.__editor = { S:S, visible:visible, printSet:printSet, buildUrl:buildUrl, buildPrint:buildPrint, exportJSON:exportJSON, doPrint:doPrint, liveRefresh:liveRefresh, drawQR:drawQR, setSyncPill:setSyncPill, key4:key4, sheetPhotos:sheetPhotos, sheetPhotoKey:sheetPhotoKey, findPhotoTarget:findPhotoTarget, openUnmatchedModal:openUnmatchedModal, addCard:addCard, saveState:saveState };
 
-  // 열 때 자동으로 라이브 구글 시트와 동기화 (읽기 전용 GET)
-  liveRefresh({ silent:true });
+  // 열 때 자동으로 라이브 구글 시트와 동기화 (읽기 전용 GET) → 이어서 시트 사진(ItemPhotos)도 자동 로드
+  liveRefresh({ silent:true }).then(function(ok){ if(ok) return sheetPhotos({ auto:true }); });
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
